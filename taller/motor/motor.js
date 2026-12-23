@@ -46,11 +46,17 @@ let S={};function monta(){const[a,z]=E.b;let q;if(a==0&&z==U)q=D.ord;else{q=[];f
  const ds=L.filter(n=>!n.g).map(n=>n.d).sort((x,y)=>x-y);S={q,ini,lar:t,L,cue:Math.max(D.bars[q[0]][1]*2,Math.min(4,D.bars[Math.min(q[0]+1,U)][0])),u:D.bars[q[0]][1],ven:Math.max(2,Math.min(6,(ds[ds.length*.12|0]||1)*10))}}
 const enC=p=>{let k=0;while(k<S.q.length-1&&S.ini[k+1]<=p+1e-6)k++;return[S.q[k],p-S.ini[k]]};
 // ---------- sonido
-let ctx,buf,ini=[],sal,voces=new Set(),cargando;
-function audio(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!='running')ctx.resume();
- return cargando=cargando||(async()=>{sal=ctx.createDynamicsCompressor();sal.threshold.value=-14;sal.connect(ctx.destination);
+let ctx,buf,ini=[],sal,voces=new Set(),cargando,sucio=false;
+// Al enchufar o quitar el piano, Android cambia la salida de sonido y la que estaba abierta puede quedarse muda: se comprueba y se abre otra
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+function abreSon(){const v=ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();sal=ctx.createDynamicsCompressor();sal.threshold.value=-14;sal.connect(ctx.destination);voces.clear();sucio=false;if(v)v.close().catch(()=>{})}
+async function anda(){if(ctx.state!='running')await Promise.race([ctx.resume().catch(()=>{}),pausa(500)]);const a=ctx.currentTime;for(let i=0;i<75;i++){if(ctx.state=='running'&&ctx.currentTime>a)return true;await pausa(20)}return false}
+async function audio(fijo){if(!ctx||(sucio&&(!E.on||E.esp)))abreSon();
+ if(fijo||ctx.state!='running')if(!await anda()){abreSon();if(!await anda())aviso('La tablet no deja sonar a Chrome. Ciérralo del todo y vuelve a abrirlo.')}
+ return cargando=cargando||(async()=>{
  buf=await ctx.decodeAudioData(await(await fetch(new URL('piano.mp3',aqui))).arrayBuffer());const a=buf.getChannelData(0),r=buf.sampleRate;
  for(let i=0;i<23;i++){let k=Math.floor(i*6*r),f=k+r*2;while(k<f&&Math.abs(a[k])<.02)k++;ini[i]=Math.max(0,k/r-.004)}})().catch(e=>{cargando=null;aviso('No se ha podido cargar el sonido del piano')})}
+try{navigator.mediaDevices.addEventListener('devicechange',()=>{sucio=true})}catch(e){}
 function suena(m,t,dur,vol=.7){if(!buf)return;const i=Math.max(0,Math.min(22,Math.round((m-24)/3))),s=ctx.createBufferSource(),g=ctx.createGain();
  s.buffer=buf;s.playbackRate.value=2**((m-24-i*3)/12);t=Math.max(t,ctx.currentTime);dur=Math.min(dur,4.4);vol*=1.8;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur);g.gain.exponentialRampToValueAtTime(.001,t+dur+.35);
  s.connect(g).connect(sal);s.start(t,ini[i],4.9);s.stop(t+dur+.4);const v={s,g};voces.add(v);s.onended=()=>voces.delete(v)}
@@ -58,7 +64,7 @@ function clic(t,f){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency
 function calla(){for(const v of voces){try{v.g.gain.cancelScheduledValues(0);v.g.gain.setTargetAtTime(0,ctx.currentTime,.03);v.s.stop(ctx.currentTime+.15)}catch(e){}}voces.clear()}
 // ---------- reloj: posicion en negras dentro del recorrido
 const nps=()=>D.bpm/60*E.vel/100;let t0,p0,prox,vuelta,idx,pend=null,wl,L=[];
-async function empieza(){await audio();E.on=true;L=S.L.filter(toca);idx=0;pend=null;$('play').textContent='Parar';
+async function empieza(){await audio(true);E.on=true;L=S.L.filter(toca);idx=0;pend=null;$('play').textContent='Parar';
  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
  p0=E.esp?0:-S.cue;E.pos=p0;t0=ctx.currentTime+.12;prox=p0;vuelta=0;if(E.esp){L=L.filter(n=>!n.g);aviso('Toca las teclas iluminadas');espera()}else aviso('')}
 function para(fin){E.on=false;pend=null;if(ctx)calla();$('play').textContent='Tocar';E.pos=0;aviso('');try{wl&&wl.release()}catch(e){}
@@ -125,7 +131,7 @@ const cambia=f=>{const s=E.on;if(s)para();E.paso=-1;f();botones();teclas();if(s)
 $('menos').onclick=()=>cambia(()=>E.vel=Math.max(20,E.vel-10));$('mas').onclick=()=>cambia(()=>E.vel=Math.min(120,E.vel+10));
 for(const[i,k]of[['hi','i'],['hd','d'],['bucle','bucle'],['esp','esp'],['metro','metro']])$(i).onclick=()=>cambia(()=>{E[k]=!E[k];if(!E.i&&!E.d)E[k=='i'?'d':'i']=true});
 $('nom').onclick=()=>{E.nom=!E.nom;botones()};$('facil').onclick=()=>cambia(()=>{E.facil=!E.facil;G.facil=E.facil;guarda()});
-const midi=async solo=>{const di=t=>solo||aviso(t);if(!navigator.requestMIDIAccess)return di('Este navegador no admite pianos MIDI. En Android funciona con Chrome.');try{const a=await navigator.requestMIDIAccess(),en=()=>{let n=0;for(const p of a.inputs.values()){n++;p.onmidimessage=({data:[s,m,v]})=>{if((s&240)==144&&v)pulsa(m,false)}}$('midi').setAttribute('aria-pressed',n>0);if(!n)return di('No veo ningún piano. Enchúfalo y espera un momento.');di('Piano conectado');setTimeout(()=>{if($('aviso').textContent=='Piano conectado')aviso('')},2500)};a.onstatechange=en;en()}catch(e){di('Chrome no da permiso para usar el piano. Actívalo en el candado de la dirección, en Dispositivos MIDI.')}};
+const midi=async solo=>{const di=t=>solo||aviso(t);if(!navigator.requestMIDIAccess)return di('Este navegador no admite pianos MIDI. En Android funciona con Chrome.');try{const a=await navigator.requestMIDIAccess(),en=()=>{let n=0;for(const p of a.inputs.values()){n++;p.onmidimessage=({data:[s,m,v]})=>{if((s&240)==144&&v)pulsa(m,false)}}$('midi').setAttribute('aria-pressed',n>0);if(!n)return di('No veo ningún piano. Enchúfalo y espera un momento.');di('Piano conectado');setTimeout(()=>{if($('aviso').textContent=='Piano conectado')aviso('')},2500)};a.onstatechange=()=>{sucio=true;en()};en()}catch(e){di('Chrome no da permiso para usar el piano. Actívalo en el candado de la dirección, en Dispositivos MIDI.')}};
 $('midi').onclick=()=>midi();try{navigator.permissions.query({name:'midi'}).then(p=>p.state=='granted'&&midi(true)).catch(()=>{})}catch(e){}
 // ---------- apartados
 const hechos=k=>(G.p[k]||[]).filter(Boolean).length,pas=k=>'<span class="pas">'+PASOS.map((_,j)=>`<i class="${(G.p[k]||[])[j]?'si':''}"></i>`).join('')+'</span>',cc=b=>b[0]==b[1]?`Compás ${b[0]+1}`:`Compases ${b[0]+1}-${b[1]+1}`;
@@ -144,7 +150,7 @@ function recorta(s,b){const a=Math.max(b[0],s.b[0]),z=Math.min(b[1],s.b[1]),x0=a
 $('hojas').onclick=e=>{const b=barEn(e);if(b!=null)abre({b:[b,b],vel:50})};
 // armonia
 let sA=0;function minitec(a){let x=0,b='',n='';const T=[a.bj,...a.n],Z=Math.max(71,...a.n),ES=a.bem?ESB:ESS,hi=Z>71?83:71;for(let m=36;m<=hi;m++){const on=T.includes(m),cl=m==a.bj?'#6fd0c4':'#ffc93c',et=on?ES[m%12]:'';if(neg(m)){n+=`<rect x="${x-9}" width="18" height="74" fill="${on?cl:'#160406'}"/>`+(on?`<text x="${x}" y="66" font-size="10" font-weight="700" text-anchor="middle" fill="#160406">${et}</text>`:'')}else{b+=`<rect x="${x+.5}" width="29" height="120" fill="${on?cl:'#fff'}"/>`+(on?`<text x="${x+15}" y="110" font-size="13" font-weight="700" text-anchor="middle" fill="#160406">${et}</text>`:'');x+=30}}return`<svg class="tec" viewBox="0 0 ${x} 120" role="img" aria-label="${T.map(m=>ES[m%12]).join(', ')}">${b}${n}</svg>`}
-async function acorde(a){await audio();calla();const t=ctx.currentTime+.05;suena(a.bj,t,2.5,.5);a.n.forEach((m,i)=>suena(m,t+.09*(i+1),2.3,.6))}
+async function acorde(a){await audio(true);calla();const t=ctx.currentTime+.05;suena(a.bj,t,2.5,.5);a.n.forEach((m,i)=>suena(m,t+.09*(i+1),2.3,.6))}
 const resto=()=>{const l=[];for(let i=0;i<NB;i++)if(!TR.some(t=>i>=t.b[0]&&i<=t.b[1]))l.push(i);return l.length?'<h4>Se repite lo ya aprendido</h4>'+l.map(i=>`<button data-b="${i}">${D.ch[i].map(x=>sg(x[1])).join(' ')||'·'}<small>${i+1}</small></button>`).join(''):''};
 const A=D.arm,QZ=AC.map((_,i)=>i).filter(i=>AC.findIndex(x=>x.es==AC[i].es)==i).slice(0,6);
 $('armonia').innerHTML=`<h2>${A.t}</h2><p>${A.p}</p><div class="acs" id="acs">${AC.map((a,i)=>`<button data-i="${i}">${sg(a.c)}</button>`).join('')}</div><div class="dos"><div id="ficha"></div><div><h3>${A.rt}</h3>${A.r}<button data-r="1">Practicar esto</button></div></div><h3 style="margin-top:26px">El camino, compás a compás</h3><div class="mapa">${TR.map((t,k)=>`<h4>${k+1}. ${t.n}</h4>`+D.ch.slice(t.b[0],t.b[1]+1).map((c,i)=>`<button data-b="${t.b[0]+i}">${c.map(x=>sg(x[1])).join(' ')||'·'}<small>${t.b[0]+i+1}</small></button>`).join('')).join('')+resto()}</div><h3>Adivina el acorde</h3><p>Escucha y elige.</p><div class="fila" id="quiz"><button class="pri" id="qo">Poner un acorde</button>${QZ.map(i=>`<button data-q="${i}">${AC[i].es}</button>`).join('')}<span id="qr" role="status"></span></div>`;
