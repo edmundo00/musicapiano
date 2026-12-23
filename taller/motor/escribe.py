@@ -20,7 +20,7 @@ def nota(p,d,ch,st,v,x):
     nt=''
     if p is not None and x.get('lf'): nt+='<tied type="stop"/>'
     if p is not None and x.get('li'): nt+='<tied type="start"/>'
-    if t in('ini','fin') and not ch: nt+=f'<tuplet type="{"start" if t=="ini" else "stop"}" bracket="no" show-number="none"/>'
+    if t in('ini','fin') and not ch: nt+=f'<tuplet type="{"start" if t=="ini" else "stop"}" bracket="{"yes" if x.get("num") else "no"}" show-number="{"actual" if x.get("num") else "none"}"/>'
     return s+(f'<notations>{nt}</notations>' if nt else '')+'</note>'
 def escribe(f,voces,compas,arm,bpm,extra=None,claves=None,clave0=('G','F')):
     "extra[i]: dict(ini=1,fin=1,cas='1',casfin='stop',comp=(n,d),arm=k)  claves[i]=[(tiempo,'G'|'F')] para la mano izquierda"

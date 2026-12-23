@@ -40,6 +40,9 @@ Web: https://edmundo00.github.io/musicapiano/
 - Someone Like You: es solo el acompañamiento, sin la melodía de la voz. Con melodía está `MUSESCORE\Someone_Like_You_easy_piano.mscz`.
 - La Foule: de `MUSESCORE\La_Foule_Que_nadie_sepa_mi_sufrir.mscz`, nota a nota.
 - Niveles de la portada: súper fácil, fácil, intermedio, difícil y súper difícil, según velocidad, saltos, octavas y acordes de cada partitura.
+- Pluto Projector (roseboodle), Love Story (SolFortissimo), Love Is in the Air Pt. 1 (fxyh_), Congratulations (ewest_1612) y Married Life (James Gullen): de MuseScore.com, nota a nota.
+- Mr. Magic: de la versión de voz y teclado de heuscjen. `mr_magic.py` pone la voz una octava arriba en la derecha y el bajo con los golpes en la izquierda, y escribe seguido el D.S. al Coda. La original queda en `fuentes\magic-original.musicxml`.
+- Love Is in the Air Pt. 1: los cifrados de los compases 1 a 12 son una interpretación; la partitura solo da el bajo.
 - Life on Mars: pendiente, no hay partitura.
 
 ## Sin internet
