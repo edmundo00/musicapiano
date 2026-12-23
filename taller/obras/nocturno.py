@@ -1,0 +1,27 @@
+from c import *
+A1='Eb@0,Ddim7/Eb@1.5,Eb@3,Eb/D@4.5 C7@0,C7/F@3,Fm@4.5 Bb7@0,G7/B@1.5,Cm@3,Adim7@4.5 Bb7@0,Eb@3 '
+B1='Bb@0,F/A@3 Ab@0,Abm@1.5,Eb@3 Edim7@0,C7/E@1.5,F7@3,Gm@4.5 Cm@0,F7@1.5,Bb7@3 '
+O=dict(titulo='Nocturno en Mi♭',autor='Frédéric Chopin, op. 9 nº 2',libre=True,bpm=100,ped=1,dedos='fuente',
+frase='Una sola melodía que vuelve cuatro veces, cada vez con más adornos. Apréndela primero desnuda.',
+acordes='- '+A1+A1+B1+A1+B1+A1+'Abm/Eb@0,Eb@3 Abm/Eb@0,Eb@3 Bb7/Eb@0,Eb@3,F7/A@4.5 Bb7@0,Eb@3 Abm@0,Eb@3 Abm@0,Eb@3,F7/A@4.5 Bb7@0,G7/B@1.5,Cm@3,F7/A@4.5 4*Bb7b9 Eb Eb',
+trozos=[T('El tema',1,5,'Mi♭, Do 7, Fa m, Si♭ 7','La melodía más cantada de Chopin, casi sin adornos.','Un bajo y dos acordes por cada golpe. Cuatro golpes por compás. Toca primero solo los bajos: Mi♭, Mi♭, Mi♭, Re; Do, Do, Fa, Fa.','Si♭ y salta a Sol. Fa, Sol, Fa, Mi♭, Si♭. Después Sol, Do, Do agudo, Sol, Si♭, La♭, Sol.','La izquierda es una guitarra. La derecha es una cantante, y manda ella.'),
+T('El tema adornado',6,9,'Mi♭, Do 7, Fa m, Si♭ 7','Lo mismo con giros alrededor de las notas largas.','Igual que en el trozo 1.','Compás 7: Si, Do, Re♭, Do y sube. Compás 8: un trino. Los adornos rodean la nota que ya conocías.','Toca el trozo 1 y luego este. Pregúntate en cada adorno qué nota está decorando.'),
+T('La segunda idea',10,13,'Si♭, Fa, La♭, Mi♭, Fa 7','La melodía se queda en el centro y conversa.','Si♭, La, La♭, Mi♭. En el 12 el bajo sube: Mi, Fa, Sol, Do.','Fa, Sol, Fa, Do; Mi♭ repetido cuatro veces. En el 13 baja en parejas con las dos manos.','Los cuatro Mi♭ iguales no deben sonar iguales. Es una frase, no una alarma.'),
+T('Tercera vez',14,21,'los mismos','Tema y segunda idea, con más vuelo.','La de los trozos 1 a 3.','El 17 trae la bajada cromática: Re, Re♭, Do, Si, Si♭, La, La♭.','La bajada empieza despacio y se escurre. No la midas nota a nota.'),
+T('Cuarta vez',22,25,'Mi♭, Do 7, Fa m, Si♭ 7','La última vuelta del tema, la más adornada.','Sin cambios.','El 25 baja y vuelve a subir por semitonos.','Si un adorno no sale, quítalo. La melodía sigue entera.'),
+T('La coda',26,29,'La♭ m, Mi♭, Si♭ 7','El bajo se queda en Mi♭ y aparece un acorde triste, La♭ menor.','Mi♭ grave repetido. Los acordes cambian encima.','Mi♭, Fa, Mi♭, Fa, Sol: dos notas que se mecen. En el 28 baja desde el agudo.','El Do♭ de La♭ menor es la única sombra. Hazla notar.'),
+T('El clímax',30,33,'La♭ m, Mi♭, Si♭ 7','Sube y rompe en octavas.','Más amplia. En el 33, un arpegio que sube desde el Si♭ grave.','Desde el final del 31, octavas en el agudo. Con «Sin octavas» se puede tocar ya.','Es el único fortísimo. Llega de golpe y se queda suspendido.'),
+T('La cadencia y el final',34,38,'Si♭ 7, Mi♭','Cuatro notas que giran sin parar, cada vez más lentas, y el nocturno se duerme.','Calla hasta el 37. Después Mi♭ y Si♭.','Do♭, Si♭, Do, La: aprende esas cuatro y repítelas doce veces. Luego baja.','Empieza rápido y fuerte y frena poco a poco. No cuentes las vueltas.')],
+uni=[('Primera mitad',1,13),('Vueltas tercera y cuarta',14,25),('Coda entera',26,38)],
+cartas=[('Eb','La casa','Mi♭, Sol, Si♭.','La melodía salta de Si♭ a Sol: dos notas de este acorde.',2),
+('C7','El empuje','Do 7, con un Mi natural que no es del tono.','Mi sube a Fa: vas a Fa menor.',3),
+('Fm','La llegada','Fa menor, el segundo grado.','Desde aquí, Si♭ 7 y a casa.',3),
+('Bb7','La vuelta','El quinto grado.','Re sube a Mi♭ y La♭ baja a Sol.',5),
+('G7/B','El desvío','Sol 7 con Si abajo, un paso hacia Do menor.','Si sube a Do.',4),
+('Abm/Eb','La sombra','La♭ menor. Solo sale en la coda.','Do♭ baja a Si♭.',26)],
+arm=A('Una rueda y sus desvíos','El tema va de Mi♭ a Do 7, Fa menor, Si♭ 7 y vuelta. Es una rueda corriente. Lo que la hace especial son los acordes de paso que mete Chopin en el compás 4.','El bajo del compás 4','<p>Si♭, Si, Do, La, Si♭. Rodea el Do y luego el Si♭:</p><ul><li>Si♭ 7</li><li>Sol 7 con Si abajo</li><li>Do menor</li><li>La disminuido</li><li>Si♭ 7</li></ul><p>Practica ese bajo solo y no se te olvidará.</p>',2,5,'i'),
+tec=[X('La guitarra','Bajo y dos acordes. El bajo suena, los acordes acarician.',2,5,'i',40),
+X('Melodía desnuda','La derecha sola y cantando.',2,5,'d',60),
+X('La escurrida','Los compases 17 y 25, sin acentos.',17,17,'d',30),
+X('El giro de cuatro notas','Do♭, Si♭, Do, La. Dedos ligeros.',34,35,'d',40)],
+yt=Y(('Nocturno op. 9 nº 2','Escucha cómo se retrasa la melodía.','Chopin Nocturne op 9 no 2 piano'),('Tutorial','Para los saltos de la izquierda.','nocturno chopin op 9 n 2 tutorial piano')))

@@ -1,0 +1,32 @@
+import copy
+def arregla(r):
+    # A la partitura de origen le falta el compas 26 (Sol con cuarta). Es igual que el 30 (aqui 29): se copia.
+    p=r.find('part');M=p.findall('measure');assert len(M)==34
+    n=copy.deepcopy(M[28]);p.insert(list(p).index(M[25]),n)
+    for i,m in enumerate(p.findall('measure')): m.set('number',str(i+1))
+O=dict(titulo='Preludio en Do mayor',autor='Johann Sebastian Bach, El clave bien temperado, BWV 846',libre=True,bpm=66,ped=1,arregla=arregla,
+frase='Un solo dibujo de mano y un acorde por compás. Si aprendes los 35 acordes, te sabes la pieza.',
+acordes='C Dm7/C G7/B C Am/C D7/C G/B Cmaj7/B Am7 D7 G C#dim7/G Dm/F Bdim7/F C/E Fmaj7/E Dm7 G7 C C7 Fmaj7 F#dim7 G7/Ab G7 C/G G7sus4 G7 F#dim7/G C/G G7sus4 G7 C7 F/C G7/C C',
+trozos=[
+dict(n='La puerta',b=[1,4],ac='Do, Re m7, Sol 7, Do',t='Cuatro acordes que salen de casa y vuelven. Aquí aprendes el dibujo que se repite en toda la pieza.',i='Dos notas por medio compás, y se quedan pulsadas. En el compás 1, Do y Mi. Meñique o anular en la de abajo.',d='Tres notas que suben y se repiten: Sol, Do, Mi. La mano no se mueve dentro del compás.',c='Escucha solo el bajo: Do, Do, Si, Do. Baja medio tono y vuelve. Eso es salir y volver a casa.'),
+dict(n='Hacia Sol',b=[5,11],ac='La m, Re 7, Sol',t='La armonía se va mudando a Sol mayor. El bajo baja escalón a escalón: Do, Do, Si, Si, La, Re, Sol.',i='Cambia una nota cada vez, casi siempre medio tono o un tono. Prepara el compás siguiente mientras suena el último grupo.',d='En el compás 5 la mano se abre una octava, de La a La. En el 6 entra el Fa♯, que es la señal de que vas a Sol.',c='El Fa♯ de Re 7 quiere subir a Sol. Cuando llega el compás 11, descansas en una casa nueva.'),
+dict(n='Dos sombras',b=[12,15],ac='Do♯ dis7, Re m, Si dis7, Do',t='Dos acordes disminuidos, y cada uno se resuelve en el siguiente. Es el mismo truco dos veces, un tono más abajo.',i='El bajo desciende: Sol, Fa, Fa, Mi.',d='Compás 12: Mi, Sol, Do♯. El Do♯ sube a Re en el 13. Compás 14: Re, Fa, Si, y el Si sube a Do en el 15.',c='Toca seguidos los compases 12 y 13 y después 14 y 15. Tensión, descanso; tensión, descanso.'),
+dict(n='Vuelta a casa',b=[16,19],ac='Fa maj7, Re m7, Sol 7, Do',t='El camino más usado de la música: segundo grado, quinto y primero. Re menor, Sol y Do.',i='Mi y Fa están pegadas en el compás 16. Luego el bajo salta: Re, Sol grave, Do.',d='La, Do, Fa durante dos compases. En el 18 solo bajan las dos de abajo, a Sol y Si.',c='Has bajado una octava entera desde el principio. El compás 19 es el 1, una octava más grave.'),
+dict(n='El rodeo',b=[20,24],ac='Do 7, Fa maj7, Fa♯ dis7, Sol 7',t='El momento más tenso. El bajo rodea el Sol por los dos lados, Fa♯ y La♭, antes de caer en él.',i='Fa, Fa♯, La♭, Sol: aprende este bajo solo, es la clave de los compases 21 a 24.',d='Cambios de una sola nota: compás 21, La, Do, Mi; compás 22, La, Do, Mi♭; compás 23, Si, Do, Re.',c='En el compás 23 el Si y el Do suenan juntos y raspan. No es un error: tócalo sin miedo.'),
+dict(n='El pedal de Sol',b=[25,31],ac='todo sobre Sol',t='Siete compases con el mismo Sol en el bajo. Encima cambian los acordes, y la espera crece.',i='El meñique no se mueve del Sol grave. La otra nota va: Mi, Re, Re, Mi♭, Mi, Re, Re.',d='Sol, Do, Mi; Sol, Do, Fa; Sol, Si, Fa. En el 28, La, Do, Fa♯, y en el 29 el Sol de arriba.',c='Es como aguantar la respiración. Crece un poco hasta el 29 y luego suelta.'),
+dict(n='El final',b=[32,35],ac='Do 7, Fa, Sol 7, Do',t='El dibujo se rompe por fin: en los compases 33 y 34 el arpegio sube y baja un compás entero.',i='Do grave y Do una octava arriba, quietos. En el 34, el segundo es Si.',d='Compás 33: La, Do, Fa, La si lo piensas como Fa mayor. Compás 34: Sol 7 sobre el Do del bajo. Termina en Mi, Sol, Do.',c='El Do del bajo ya ha llegado a casa y la derecha todavía no. Por eso el acorde final descansa tanto. Ve frenando.')],
+uni=[('Primera mitad',1,19),('Segunda mitad',20,35)],
+cartas=[('C','La casa','Do, Mi, Sol. La pieza empieza y termina aquí, y vuelve en los compases 4 y 19.','Todo lo demás se mide por lo lejos que está de este acorde.',1),
+('Dm7/C','El primer paso','El bajo se queda en Do mientras encima suena Re menor. Sales de casa sin soltar la puerta.','Desde Do: Mi sube a Fa, Sol sube a La. El Do no se mueve.',2),
+('G7/B','La que quiere volver','Si y Fa juntas forman la tensión que pide Do mayor.','El Si sube a Do y el Fa baja a Mi: medio tono cada una.',3),
+('D7/C','La señal de mudanza','El Fa♯ no es de Do mayor. Avisa de que la música se va a Sol.','El Fa♯ sube a Sol en el compás siguiente.',6),
+('C#dim7/G','La primera sombra','Cuatro notas separadas por la misma distancia: no tiene un centro claro.','El Do♯ sube a Re y el Si♭ baja a La. Llegas a Re menor.',12),
+('Fmaj7','Un color abierto','Fa, La, Do y Mi. El Mi le quita peso y lo deja flotando.','Desde Do 7: el Si♭ baja a La y el bajo sube de Do a Fa.',21),
+('F#dim7','El rodeo por debajo','Solo cambian dos notas desde Fa, y ya suena a peligro.','El bajo Fa sube a Fa♯, y el Mi baja a Mi♭.',22),
+('G7','La puerta grande','El quinto grado. Con el bajo clavado en Sol, sostiene casi todo el final.','Si sube a Do, Fa baja a Mi, y estás en casa.',24)],
+arm=dict(t='Una pieza hecha solo de acordes',p='No hay melodía que memorizar: hay un camino. Cada compás es un acorde roto en ocho notas, siempre en el mismo orden. Si sabes qué acorde viene, sabes las dieciséis notas.',rt='La regla de una nota cada vez',r='<p>De un compás al siguiente, casi todas las notas se quedan o se mueven un paso. Para estudiarlo:</p><ul><li>Toca cada compás como un acorde de golpe, con las dos manos.</li><li>Di en voz alta qué notas cambian.</li><li>Cuando los 35 acordes salgan seguidos, vuelve al arpegio.</li></ul>',b=[1,11],m=''),
+tec=[dict(n='El arpegio parejo',t='Las ocho notas deben sonar igual de fuertes. Usa el metrónomo y escucha si alguna sobresale.',b=[1,4],m='',v=60,k=1),
+dict(n='El bajo como melodía',t='Toca solo la izquierda y canta la nota grave de cada compás.',b=[5,19],m='i',v=70),
+dict(n='Cambiar sin mirar',t='La derecha sola, preparando la posición siguiente durante el último grupo de tres.',b=[20,31],m='d',v=60),
+dict(n='El último arpegio',t='Los compases 33 y 34 no repiten el dibujo. Hazlos muy lentos, cuatro notas cada vez.',b=[33,35],m='',v=40)],
+yt=dict(q=[('Preludio BWV 846','Interpretaciones para escuchar el fraseo y la velocidad.','Bach Prelude C major BWV 846 piano'),('Tutorial lento','Vídeos con las notas despacio.','preludio en do mayor bach piano tutorial lento')]))

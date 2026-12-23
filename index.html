@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Música para piano</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#4d0a12"><link rel="manifest" href="musicapiano.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="fuentes.css">
+<style>
+*{box-sizing:border-box}:root{color-scheme:dark}
+body{margin:0;min-height:100vh;background:#1b0508;color:#fff3ee;font:18px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2{font-family:"Zilla Slab",Rockwell,serif;line-height:1.08;margin:0}h1{font-size:clamp(34px,6vw,54px)}h2{font-size:28px}p{margin:.4em 0;max-width:60ch}
+header p{max-width:none}header{padding:clamp(28px,7vh,72px) clamp(16px,5vw,56px) 0;background:#4d0a12}
+.tec{display:block;width:calc(100% + 2*clamp(16px,5vw,56px));margin:28px calc(-1*clamp(16px,5vw,56px)) 0;height:clamp(90px,18vh,150px)}
+main{padding:8px clamp(16px,5vw,56px) 48px;max-width:1240px}section h2{margin:32px 0 4px}section>p{color:#dcb3ab;margin:0 0 14px}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}h3{font:600 23px/1.12 "Zilla Slab",Rockwell,serif;margin:0}.o small{font-size:16px;color:#ffdcd4}
+a.o{display:grid;gap:4px;color:inherit;text-decoration:none;background:linear-gradient(#0003,#0003),repeating-linear-gradient(90deg,#5b0c15 0 14px,#8a1621 26px,#a51d29 34px,#6a0f19 48px,#4a0910 60px);border-radius:10px;padding:18px 20px;align-content:start}
+a.o:focus-visible,button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
+button{font:600 17px "Source Sans 3",sans-serif;min-height:46px;padding:6px 18px;border-radius:8px;border:0;background:#fff3ee;color:#4d0a12;margin-top:12px;cursor:pointer}[hidden]{display:none}
+#red{color:#dcb3ab}
+</style></head><body>
+<header><h1>Música para piano</h1><p>Cada obra, trozo a trozo: partitura, armonía y práctica con el piano conectado.</p><button id="inst" hidden>Instalar en la tablet</button>
+<svg class="tec" id="tec" viewBox="0 0 1400 150" preserveAspectRatio="none" aria-hidden="true"></svg></header>
+<main id="obras"></main>
+<script>
+// Para añadir una obra: una línea aquí (carpeta, título, autor, detalle, 1 si lleva contraseña)
+const NIVELES=[
+['Para empezar','Manos tranquilas y pocos acordes.',[
+['laura-palmer',"Laura Palmer's Theme",'Angelo Badalamenti','48 compases',1],
+['wet','Wet Hands','C418, Minecraft','28 compases',1],
+['gymno','Gymnopédie nº 1','Erik Satie','78 compases',0],
+['preludio-do','Preludio en Do mayor','Johann Sebastian Bach','35 compases',0],
+['twin','Twin Peaks, tema principal','Angelo Badalamenti','47 compases',1],
+['chopin-mi','Preludio en Mi menor','Frédéric Chopin','26 compases',0]]],
+['Nivel medio','Un dibujo que se repite y una melodía encima.',[
+['comptine',"Comptine d'un autre été",'Yann Tiersen, Amélie','39 compases',1],
+['watson','Je te laisserai des mots','Patrick Watson','88 compases',1],
+['grinko','Valse','Evgeny Grinko','134 compases',1],
+['mistral','Mistral gagnant','Renaud','41 compases',1],
+['mecano','Me cuesta tanto olvidarte','Mecano','53 compases',1],
+['whiter','A Whiter Shade of Pale','Procol Harum','89 compases',1],
+['poema','Poema','Tango de Bianco y Melfi','84 compases',1],
+['para-elisa','Para Elisa','Ludwig van Beethoven','106 compases',0]]],
+['Retos','Saltos, octavas o velocidad. Por trozos y con paciencia.',[
+['claro-luna','Claro de luna','Ludwig van Beethoven','Primer movimiento, 69 compases',0],
+['bohemian','Bohemian Rhapsody','Queen','Balada y final, 62 compases',1],
+['vals2','Vals nº 2','Dmitri Shostakóvich','157 compases',1],
+['nocturno','Nocturno en Mi♭','Frédéric Chopin','38 compases',0],
+['turca','Marcha turca','Wolfgang Amadeus Mozart','138 compases',0],
+['tocata','Tocata en Re menor','Johann Sebastian Bach','Sin la fuga, 30 compases',0]]]];
+document.getElementById('obras').innerHTML=NIVELES.map(([n,d,l])=>`<section><h2>${n}</h2><p>${d}</p><div class="g">${l.map(o=>`<a class="o" href="${o[0]}/"><h3>${o[1]}</h3><span>${o[2]}</span><small>${o[3]}${o[4]?' · con contraseña':''}</small></a>`).join('')}</div></section>`).join('')+'<p id="red" role="status">Guardando para usar sin internet…</p>';
+let b='',n='';for(let i=0;i<28;i++){b+=`<rect x="${i*50+1}" width="48" height="150" fill="#fff"/>`;if(![2,6].includes(i%7))n+=`<rect x="${i*50+35}" width="30" height="92" fill="#160406"/>`}document.getElementById('tec').innerHTML=b+n;
+let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;inst.hidden=false});const inst=document.getElementById('inst');inst.onclick=()=>{ev.prompt();inst.hidden=true};
+</script><script src="sinred.js"></script><script>
+// Guarda todas las obras una a una; si se corta, sigue donde iba la próxima vez
+{const L=NIVELES.flatMap(n=>n[2]).flatMap(o=>[o[0]+'/',o[0]+'/datos.'+(o[4]?'bin':'json')]).concat('motor/piano.mp3'),red=t=>document.getElementById('red').textContent=t;let va=0;
+const guarda=async()=>{const yo=++va;let k=0,mal=0;for(const u of L){if(yo!=va)return;const h=new URL(u,location).href;if(!await caches.match(h)){red(`Guardando para usar sin internet: ${k} de ${L.length}`);try{const r=await fetch(h);if(!r.ok)throw 0;await r.arrayBuffer()}catch(e){mal++}}k++}
+red(mal?'Faltan cosas por guardar. Abre esta página otra vez con internet.':'Guardado: todas las obras funcionan sin internet.')};
+if('serviceWorker' in navigator&&location.hostname!='localhost'){navigator.serviceWorker.addEventListener('controllerchange',guarda);if(navigator.serviceWorker.controller)guarda()}}
+</script></body></html>

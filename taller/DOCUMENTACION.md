@@ -1,0 +1,41 @@
+# Música para piano: cómo está hecho
+
+Web: https://edmundo00.github.io/musicapiano/
+
+## Carpetas (en `D:\Dropbox\MUSICA`)
+- `musicapiano\`: la web tal como se publica. Portada, `motor\` y una carpeta por obra. No se edita a mano salvo la portada.
+- `musicapiano-taller\`: donde se trabaja.
+  - `fuentes\`: partituras en MusicXML, sacadas de los `.mscz` con MuseScore. Los originales no se tocan.
+  - `obras\`: un archivo por obra con trozos, textos, acordes, técnica y vídeos.
+  - `motor\`: los programas y lo común a todas las obras.
+  - `clave.txt`: la contraseña de las obras con derechos. No se sube nunca.
+- `Curso Laura Palmer\`: el primer curso, con el motor antiguo. Se conserva como estaba.
+
+## Añadir o cambiar una obra
+1. Exportar la partitura a `fuentes\nombre.musicxml`.
+2. Escribir `obras\nombre.py`. `obras\preludio-do.py` sirve de plantilla. `python motor\ver.py fuentes\nombre.musicxml` lista las notas de cada compás.
+3. `python motor\cifras.py nombre` compara los cifrados con las notas y señala los dudosos.
+4. `python motor\construir.py nombre` monta la obra en la web. Sin nombre, las monta todas.
+5. Añadir su línea en `NIVELES`, en `musicapiano\index.html`.
+6. `python publicar.py "qué ha cambiado"`, desde `musicapiano\`. Con `--prueba` enseña lo que subiría sin subirlo.
+
+`libre=True` publica la obra abierta. `libre=False` la publica cifrada (AES-GCM, clave derivada con PBKDF2). Si se cambia `clave.txt` hay que montar otra vez todas las obras cifradas y escribir la nueva en la tablet.
+
+## Programas
+- `leer.py` lee MusicXML. `dedos.py` calcula los dedos. `construir.py` junta todo y llama a MuseScore 4.
+- `motor.js` y `motor.css` son la página del curso, igual para todas.
+- `elisa.py` transcribe Para Elisa de la edición de dominio público de Mutopia.
+- `arreglos.py` hace las versiones para piano de Poema y de Bohemian Rhapsody a partir de las partituras de grupo.
+
+## Qué conviene saber de cada obra
+- Los dedos son una propuesta calculada. En Laura Palmer y en el Nocturno se respetan los que traía la partitura.
+- Preludio en Do: a la partitura le faltaba el compás 26. Está añadido.
+- Vals nº 2: en el compás 77 el bajo es Mi natural. Faltaba el becuadro.
+- Je te laisserai des mots: quitados cuatro compases vacíos del final.
+- Tocata: compases 1 a 30, sin la fuga.
+- Bohemian Rhapsody: introducción, estrofas y final. Sin la ópera ni el rock.
+- Poema: la derecha une cuerdas y bandoneón, y la izquierda es el contrabajo.
+- Life on Mars: pendiente, no hay partitura.
+
+## Sin internet
+La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada publicación cambia el nombre de la copia y se vuelve a guardar sola con internet.
