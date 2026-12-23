@@ -21,34 +21,37 @@ button{font:600 17px "Source Sans 3",sans-serif;min-height:46px;padding:6px 18px
 <script>
 // Para añadir una obra: una línea aquí (carpeta, título, autor, detalle, 1 si va cifrada)
 const NIVELES=[
-['Para empezar','Manos tranquilas y pocos acordes.',[
-['laura-palmer',"Laura Palmer's Theme",'Angelo Badalamenti','48 compases',1],
+['Súper fácil','Pocas notas y manos tranquilas.',[
 ['wet','Wet Hands','C418, Minecraft','28 compases',1],
+['laura-palmer',"Laura Palmer's Theme",'Angelo Badalamenti','48 compases',1],
 ['melodia-corazon','La melodía del corazón','Tango de Gavioli sobre Chopin','105 compases',1],
-['mad-world','Mad World','Tears for Fears','66 compases',1],
-['gymno','Gymnopédie nº 1','Erik Satie','78 compases',0],
-['preludio-do','Preludio en Do mayor','Johann Sebastian Bach','35 compases',0],
 ['twin','Twin Peaks, tema principal','Angelo Badalamenti','47 compases',1],
 ['chopin-mi','Preludio en Mi menor','Frédéric Chopin','26 compases',0]]],
-['Nivel medio','Un dibujo que se repite y una melodía encima.',[
-['comptine',"Comptine d'un autre été",'Yann Tiersen, Amélie','39 compases',1],
-['canon','Canon en Re','Johann Pachelbel','Versión corta, 29 compases',1],
-['someone','Someone Like You','Adele, para cantar encima','148 compases',1],
+['Fácil','Un dibujo que se repite, sin prisa.',[
 ['watson','Je te laisserai des mots','Patrick Watson','88 compases',1],
-['grinko','Valse','Evgeny Grinko','134 compases',1],
+['gymno','Gymnopédie nº 1','Erik Satie','78 compases',0],
+['mad-world','Mad World','Tears for Fears','66 compases',1],
+['preludio-do','Preludio en Do mayor','Johann Sebastian Bach','35 compases',0],
+['canon','Canon en Re','Johann Pachelbel','Versión corta, 29 compases',1]]],
+['Intermedio','Las manos hacen cosas distintas y la melodía manda.',[
+['someone','Someone Like You','Adele, para cantar encima','148 compases',1],
 ['mistral','Mistral gagnant','Renaud','41 compases',1],
 ['mecano','Me cuesta tanto olvidarte','Mecano','53 compases',1],
 ['whiter','A Whiter Shade of Pale','Procol Harum','89 compases',1],
 ['poema','Poema','Tango de Bianco y Melfi','84 compases',1],
 ['invierno','Invierno','Tango de Pettorossi, orquesta de Canaro','60 compases',1],
-['para-elisa','Para Elisa','Ludwig van Beethoven','106 compases',0]]],
-['Retos','Saltos, octavas o velocidad. Por trozos y con paciencia.',[
+['grinko','Valse','Evgeny Grinko','134 compases',1],
+['comptine',"Comptine d'un autre été",'Yann Tiersen, Amélie','39 compases',1]]],
+['Difícil','Saltos, acordes llenos o pasajes rápidos.',[
 ['claro-luna','Claro de luna','Ludwig van Beethoven','Primer movimiento, 69 compases',0],
 ['bohemian','Bohemian Rhapsody','Queen','Balada y final, 62 compases',1],
+['para-elisa','Para Elisa','Ludwig van Beethoven','106 compases',0],
+['foule','La Foule','Édith Piaf','135 compases',1]]],
+['Súper difícil','Velocidad, octavas y resistencia. Por trozos y con paciencia.',[
 ['vals2','Vals nº 2','Dmitri Shostakóvich','157 compases',1],
-['nocturno','Nocturno en Mi♭','Frédéric Chopin','38 compases',0],
+['tocata','Tocata en Re menor','Johann Sebastian Bach','Sin la fuga, 30 compases',0],
 ['turca','Marcha turca','Wolfgang Amadeus Mozart','138 compases',0],
-['tocata','Tocata en Re menor','Johann Sebastian Bach','Sin la fuga, 30 compases',0]]]];
+['nocturno','Nocturno en Mi♭','Frédéric Chopin','38 compases',0]]]];
 document.getElementById('obras').innerHTML=NIVELES.map(([n,d,l])=>`<section><h2>${n}</h2><p>${d}</p><div class="g">${l.map(o=>`<a class="o" href="${o[0]}/"><h3>${o[1]}</h3><span>${o[2]}</span><small>${o[3]}</small></a>`).join('')}</div></section>`).join('')+'<p id="red" role="status">Guardando para usar sin internet…</p>';
 let b='',n='';for(let i=0;i<28;i++){b+=`<rect x="${i*50+1}" width="48" height="150" fill="#fff"/>`;if(![2,6].includes(i%7))n+=`<rect x="${i*50+35}" width="30" height="92" fill="#160406"/>`}document.getElementById('tec').innerHTML=b+n;
 let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;inst.hidden=false});const inst=document.getElementById('inst');inst.onclick=()=>{ev.prompt();inst.hidden=true};

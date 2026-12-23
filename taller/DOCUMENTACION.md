@@ -38,6 +38,8 @@ Web: https://edmundo00.github.io/musicapiano/
 - Invierno: transcrita nota a nota del PDF de Mariano Vázquez (`PARTITURAS PDF\Invierno - piano solo...pdf`) con `invierno_pdf.py`.
 - La melodía del corazón: tu partitura dejaba la izquierda casi vacía. `melodia_bajo.py` la completa siguiendo el bajo de la parte de piano de orquesta y escribe seguida la repetición (D.S. al Coda). La original queda en `fuentes\melodia-corazon-original.musicxml`.
 - Someone Like You: es solo el acompañamiento, sin la melodía de la voz. Con melodía está `MUSESCORE\Someone_Like_You_easy_piano.mscz`.
+- La Foule: de `MUSESCORE\La_Foule_Que_nadie_sepa_mi_sufrir.mscz`, nota a nota.
+- Niveles de la portada: súper fácil, fácil, intermedio, difícil y súper difícil, según velocidad, saltos, octavas y acordes de cada partitura.
 - Life on Mars: pendiente, no hay partitura.
 
 ## Sin internet
