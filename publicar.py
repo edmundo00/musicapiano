@@ -4,7 +4,7 @@ import glob,hashlib,os,re,runpy,shutil,subprocess,sys,tempfile
 AQUI=os.path.dirname(os.path.abspath(__file__)); R='https://github.com/edmundo00/musicapiano.git'
 T=os.path.join(AQUI,'..','musicapiano-taller'); sys.path[:0]=[os.path.join(T,'motor'),os.path.join(T,'obras')]; sys.dont_write_bytecode=True
 OB={os.path.basename(f)[:-3]:runpy.run_path(f)['O'] for f in glob.glob(os.path.join(T,'obras','*.py'))}
-SOLO_AQUI={'arreglos.py','v.sh'}
+SOLO_AQUI={'arreglos.py','invierno_pdf.py','melodia_bajo.py','v.sh'}
 for s,o in OB.items():
     ab=os.path.exists(os.path.join(AQUI,s,'datos.json')); ci=os.path.exists(os.path.join(AQUI,s,'datos.bin'))
     if (ab,ci)!=((True,False) if o['libre'] else (False,True)): sys.exit(f'{s}: datos mal cifrados, vuelve a montar la obra')

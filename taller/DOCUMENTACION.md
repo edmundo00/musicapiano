@@ -35,6 +35,9 @@ Web: https://edmundo00.github.io/musicapiano/
 - Tocata: compases 1 a 30, sin la fuga.
 - Bohemian Rhapsody: introducción, estrofas y final. Sin la ópera ni el rock.
 - Poema: la derecha une cuerdas y bandoneón, y la izquierda es el contrabajo.
+- Invierno: transcrita nota a nota del PDF de Mariano Vázquez (`PARTITURAS PDF\Invierno - piano solo...pdf`) con `invierno_pdf.py`.
+- La melodía del corazón: tu partitura dejaba la izquierda casi vacía. `melodia_bajo.py` la completa siguiendo el bajo de la parte de piano de orquesta y escribe seguida la repetición (D.S. al Coda). La original queda en `fuentes\melodia-corazon-original.musicxml`.
+- Someone Like You: es solo el acompañamiento, sin la melodía de la voz. Con melodía está `MUSESCORE\Someone_Like_You_easy_piano.mscz`.
 - Life on Mars: pendiente, no hay partitura.
 
 ## Sin internet
