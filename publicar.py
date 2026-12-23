@@ -9,6 +9,7 @@ for s,o in OB.items():
     ab=os.path.exists(os.path.join(AQUI,s,'datos.json')); ci=os.path.exists(os.path.join(AQUI,s,'datos.bin'))
     if (ab,ci)!=((True,False) if o['libre'] else (False,True)): sys.exit(f'{s}: datos mal cifrados, vuelve a montar la obra')
 CL=open(os.path.join(T,'clave.txt'),encoding='utf-8').read().split()[0].encode()
+LL=hashlib.pbkdf2_hmac('sha256',CL,b'musicapiano-2026',310000,32).hex().encode()
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
     g=lambda *a,**k:subprocess.run(['git','-C',t,*a],**{'check':True,**k})
     subprocess.run(['git','clone','-q','--depth','1',R,t],check=True)
@@ -29,7 +30,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
     for d,_,fs in os.walk(t):
         if '.git' in d.split(os.sep): continue
         for f in fs:
-            if f=='clave.txt' or CL in open(os.path.join(d,f),'rb').read(): sys.exit('La contraseña iba a salir en '+f)
+            if f=='clave.txt' or any(x in open(os.path.join(d,f),'rb').read() for x in(CL,LL)): sys.exit('La contraseña iba a salir en '+f)
     g('add','-A')
     if '--prueba' in sys.argv: g('status','--short'); sys.exit('Prueba: no se ha subido nada')
     if g('diff','--cached','--quiet',check=False).returncode==0: sys.exit('Nada nuevo que subir')

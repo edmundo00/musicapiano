@@ -19,7 +19,7 @@ Web: https://edmundo00.github.io/musicapiano/
 5. Añadir su línea en `NIVELES`, en `musicapiano\index.html`.
 6. `python publicar.py "qué ha cambiado"`, desde `musicapiano\`. Con `--prueba` enseña lo que subiría sin subirlo.
 
-`libre=True` publica la obra abierta. `libre=False` la publica cifrada (AES-GCM, clave derivada con PBKDF2). Si se cambia `clave.txt` hay que montar otra vez todas las obras cifradas y escribir la nueva en la tablet.
+`libre=True` publica la obra abierta. `libre=False` la publica cifrada (AES-GCM, clave derivada con PBKDF2). No se escribe ninguna contraseña: `abrir en la tablet.html` tiene el QR y el enlace personal que abren todas las obras en un aparato. Ni ese archivo ni `clave.txt` se suben. Si se cambia `clave.txt` hay que montar otra vez las obras cifradas y rehacer el enlace con `python motor\enlace.py`.
 
 ## Programas
 - `leer.py` lee MusicXML. `dedos.py` calcula los dedos. `construir.py` junta todo y llama a MuseScore 4.

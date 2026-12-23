@@ -1,16 +1,15 @@
 // Motor comun de los cursos. Posiciones en negras. Los datos de cada obra estan en datos.json (o datos.bin, cifrado).
 (async()=>{
 const $=i=>document.getElementById(i),aqui=document.currentScript?.src||new URL('../motor/motor.js',location.href).href,F=document.body.dataset.f;
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function abreCifrado(){
  const b=new Uint8Array(await(await fetch(F)).arrayBuffer());
  const prueba=async k=>{const c=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12));
   return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
  let g;try{g=localStorage.getItem('mp_llave')}catch(e){}
  if(g)try{return await prueba(new Uint8Array(g.match(/../g).map(x=>parseInt(x,16))))}catch(e){}
- return new Promise(ok=>{document.body.insertAdjacentHTML('afterbegin',`<form id="llave"><h1>${document.title}</h1><p>Esta obra tiene derechos de autor y está cerrada con contraseña. Solo hay que escribirla una vez en cada aparato.</p><input id="pw" type="password" aria-label="Contraseña" autocomplete="current-password" autocapitalize="none"><button class="pri">Abrir</button><p id="pe" role="status"></p><a class="b" href="../">Volver a las obras</a></form>`);
-  $('llave').onsubmit=async e=>{e.preventDefault();$('pe').textContent='Abriendo…';try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim()),'PBKDF2',false,['deriveBits']),k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('musicapiano-2026'),iterations:310000},m,256)),d=await prueba(k);try{localStorage.setItem('mp_llave',hex(k))}catch(e){}$('llave').remove();ok(d)}catch(e){$('pe').textContent='Esa no es. Prueba otra vez.'}}})}
+ document.body.insertAdjacentHTML('afterbegin',`<div id="llave"><h1>${document.title}</h1><p>Esta obra está cerrada en este aparato. Se abre con el enlace personal o su código QR: basta con usarlo una vez y quedan abiertas todas.</p><a class="b" href="../">Volver a las obras</a></div>`);return null}
 let D;try{D=F.endsWith('.bin')?await abreCifrado():await(await fetch(F)).json()}catch(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:24px">No se ha podido cargar la obra. Conéctate a internet y vuelve a abrirla.</p>');return}
+if(!D)return;
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${D.defs}</defs></svg><nav id="nav" aria-label="Apartados"></nav><main>
 <section id="mapa"><div class="telon"><h1>${D.titulo}</h1><p>${D.autor}. ${D.bars.length} compases en ${D.tr.length} trozos.</p><div class="fila" style="margin-top:16px"><button class="pri" id="seguir">Seguir con el curso</button><button id="oir">Escuchar entera</button></div><svg preserveAspectRatio="none" viewBox="0 0 400 30" aria-hidden="true"><path fill="#1b0508" d="M0 30H400V0H0z"/><path id="zig" fill="none" stroke="#fff3ee" stroke-width="6"/></svg></div>
 <h2>Tu camino</h2><p>${D.frase}</p><div class="trozos" id="ltro"></div></section>

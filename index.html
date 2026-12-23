@@ -19,7 +19,7 @@ button{font:600 17px "Source Sans 3",sans-serif;min-height:46px;padding:6px 18px
 <svg class="tec" id="tec" viewBox="0 0 1400 150" preserveAspectRatio="none" aria-hidden="true"></svg></header>
 <main id="obras"></main>
 <script>
-// Para añadir una obra: una línea aquí (carpeta, título, autor, detalle, 1 si lleva contraseña)
+// Para añadir una obra: una línea aquí (carpeta, título, autor, detalle, 1 si va cifrada)
 const NIVELES=[
 ['Para empezar','Manos tranquilas y pocos acordes.',[
 ['laura-palmer',"Laura Palmer's Theme",'Angelo Badalamenti','48 compases',1],
@@ -49,9 +49,12 @@ const NIVELES=[
 ['nocturno','Nocturno en Mi♭','Frédéric Chopin','38 compases',0],
 ['turca','Marcha turca','Wolfgang Amadeus Mozart','138 compases',0],
 ['tocata','Tocata en Re menor','Johann Sebastian Bach','Sin la fuga, 30 compases',0]]]];
-document.getElementById('obras').innerHTML=NIVELES.map(([n,d,l])=>`<section><h2>${n}</h2><p>${d}</p><div class="g">${l.map(o=>`<a class="o" href="${o[0]}/"><h3>${o[1]}</h3><span>${o[2]}</span><small>${o[3]}${o[4]?' · con contraseña':''}</small></a>`).join('')}</div></section>`).join('')+'<p id="red" role="status">Guardando para usar sin internet…</p>';
+document.getElementById('obras').innerHTML=NIVELES.map(([n,d,l])=>`<section><h2>${n}</h2><p>${d}</p><div class="g">${l.map(o=>`<a class="o" href="${o[0]}/"><h3>${o[1]}</h3><span>${o[2]}</span><small>${o[3]}</small></a>`).join('')}</div></section>`).join('')+'<p id="red" role="status">Guardando para usar sin internet…</p>';
 let b='',n='';for(let i=0;i<28;i++){b+=`<rect x="${i*50+1}" width="48" height="150" fill="#fff"/>`;if(![2,6].includes(i%7))n+=`<rect x="${i*50+35}" width="30" height="92" fill="#160406"/>`}document.getElementById('tec').innerHTML=b+n;
 let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;inst.hidden=false});const inst=document.getElementById('inst');inst.onclick=()=>{ev.prompt();inst.hidden=true};
+
+// Enlace personal (#abre=...): guarda la llave en este aparato y quedan abiertas todas las obras
+const abre=()=>{const k=/^#abre=([0-9a-f]{64})$/.exec(location.hash);if(!k)return;let t='Listo: todas las obras están abiertas en este aparato.';try{localStorage.setItem('mp_llave',k[1])}catch(e){t='Este navegador no deja guardar la llave. Abre el enlace con Chrome, fuera del modo incógnito.'}history.replaceState(null,'',location.pathname);document.getElementById('obras').insertAdjacentHTML('afterbegin',`<p role="status"><b>${t}</b></p>`)};abre();addEventListener('hashchange',abre);
 </script><script src="sinred.js"></script><script>
 // Guarda todas las obras una a una; si se corta, sigue donde iba la próxima vez
 {const L=NIVELES.flatMap(n=>n[2]).flatMap(o=>[o[0]+'/',o[0]+'/datos.'+(o[4]?'bin':'json')]).concat('motor/piano.mp3'),red=t=>document.getElementById('red').textContent=t;let va=0;
