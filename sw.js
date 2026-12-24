@@ -1,6 +1,6 @@
 // Todo queda guardado en la tablet. Se abre lo guardado al momento y, si hay red, se actualiza para la próxima vez.
 // publicar.py cambia este nombre en cada subida. Las obras las va guardando la portada.
-const CACHE='musicapiano-v278e2f12';
+const CACHE='musicapiano-v9d57e51e';
 const TODO=['./','fuentes.css','sinred.js','musicapiano.webmanifest','icono-192.png','icono-512.png','motor/motor.js','motor/juegos.js','motor/manos.js','motor/clase.js','motor/motor.css','fuentes/f1.woff2','fuentes/f2.woff2','fuentes/f3.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(TODO.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('musicapiano-')&&k!=CACHE)await caches.delete(k);await self.clients.claim()})()));
