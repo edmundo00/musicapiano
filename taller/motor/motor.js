@@ -15,7 +15,7 @@ document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="
 <h2>Tu camino</h2><p>${D.frase}</p><div class="trozos" id="ltro"></div></section>
 <section id="aprender" hidden></section>
 <section id="tocar" hidden><div class="bar"><button class="pri" id="play">Tocar</button><select id="sel" aria-label="Trozo"></select><button id="menos" aria-label="Más lento">−</button><span id="vel" style="min-width:46px;text-align:center;font-weight:700"></span><button id="mas" aria-label="Más rápido">+</button><button class="i" id="hi">Izquierda</button><button class="d" id="hd">Derecha</button><button id="bucle">Bucle</button><button id="esp">Me espera</button><button id="metro">Metrónomo</button><button id="nom">Notas</button><button id="facil">Sin octavas</button><button id="midi">Piano MIDI</button></div>
-<div id="tira"></div><div id="caja"><canvas id="lona"></canvas><div id="aviso" role="status"></div></div></section>
+<div id="tira"></div><div id="caja"><canvas id="lona"></canvas><div id="marca"></div><div id="aviso" role="status"></div><div id="res" hidden></div></div></section>
 <section id="partitura" hidden><div class="fila" style="margin-bottom:12px"><h2 style="margin-right:auto">Partitura</h2><button id="pplay">Escuchar</button></div><p>Toca un compás para practicarlo. Los dedos están en Practicar, sobre las notas que caen: son una propuesta, cámbialos si tu mano pide otra cosa.</p><div id="hojas"></div></section>
 <section id="armonia" hidden></section>
 <section id="tecnica" hidden><h2>Técnica</h2><p>Ejercicios sacados de la propia pieza. Cada uno se abre ya preparado, con su mano y su velocidad.</p><div class="lista" id="ltec"></div></section>
@@ -63,23 +63,56 @@ function suena(m,t,dur,vol=.7){if(!buf)return;const i=Math.max(0,Math.min(22,Mat
 function clic(t,f){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f?1500:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06);voces.add({s:o,g})}
 function calla(){for(const v of voces){try{v.g.gain.cancelScheduledValues(0);v.g.gain.setTargetAtTime(0,ctx.currentTime,.03);v.s.stop(ctx.currentTime+.15)}catch(e){}}voces.clear()}
 // ---------- reloj: posicion en negras dentro del recorrido
-const nps=()=>D.bpm/60*E.vel/100;let t0,p0,prox,vuelta,idx,pend=null,wl,L=[];
-async function empieza(){await audio(true);E.on=true;L=S.L.filter(toca);idx=0;pend=null;$('play').textContent='Parar';
+// El reloj es el del sistema, no el del sonido: al salir por el piano, el del sonido puede ir a otro paso. des pasa de uno a otro
+const nps=()=>D.bpm/60*E.vel/100,ya=()=>performance.now()/1000;let t0,p0,prox,vuelta,idx,pend=null,wl,L=[],des=0;
+function ajusta(ya0){const r=ctx.currentTime-ya();des=ya0||Math.abs(r-des)>.1?r:des+(r-des)*.1}
+const donde=()=>p0+(ya()-t0)*nps(),enBucle=()=>E.bucle&&E.paso<0;
+async function empieza(){await audio(true);E.on=true;L=S.L.filter(toca);idx=0;pend=null;$('play').textContent='Parar';$('res').hidden=true;J=nuevaJ();tinta();marca();
  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
- p0=E.esp?0:-S.cue;E.pos=p0;t0=ctx.currentTime+.12;prox=p0;vuelta=0;if(E.esp){L=L.filter(n=>!n.g);aviso('Toca las teclas iluminadas');espera()}else aviso('')}
-function para(fin){E.on=false;pend=null;if(ctx)calla();$('play').textContent='Tocar';E.pos=0;aviso('');try{wl&&wl.release()}catch(e){}
- if(fin&&E.paso>=0){const[k,j]=[E.sel,E.paso];(G.p[k]=G.p[k]||[])[j]=1;G.u=k;guarda();E.paso=-1;pintaMapa();aviso(`«${PASOS[j]}» hecho. El siguiente paso está en Aprender.`)}}
-function programa(){if(!E.on||E.esp)return;const v=nps(),lar=S.lar,ahora=p0+(ctx.currentTime-t0)*v,hasta=ahora+.25*v,buc=E.bucle&&E.paso<0;
- for(;;){const n=L[idx],pn=n?n.t+vuelta*lar:Infinity;if(pn<=hasta){suena(n.m,t0+(pn-p0)/v,Math.max(.12,n.s/v*.98),n.g?.45:n.h=='d'?.8:.5);idx++;continue}
+ if(!E.on)return;ajusta(true);
+ p0=E.esp?0:-S.cue;E.pos=p0;t0=ya()+.12;prox=p0;vuelta=0;if(E.esp){L=L.filter(n=>!n.g);if(L.length)E.pos=L[0].t;aviso('Toca las teclas iluminadas');espera()}else aviso('')}
+function para(fin,ver){const estaba=E.on;E.on=false;pend=null;if(ctx)calla();$('play').textContent='Tocar';E.pos=0;aviso('');try{wl&&wl.release()}catch(e){}
+ if(fin&&E.paso>=0){const[k,j]=[E.sel,E.paso];(G.p[k]=G.p[k]||[])[j]=1;G.u=k;guarda();E.paso=-1;pintaMapa();aviso(`«${PASOS[j]}» hecho. El siguiente paso está en Aprender.`)}
+ if(estaba&&(fin||ver))resumen()}
+function programa(){if(!E.on||E.esp||t0==null)return;ajusta();const v=nps(),lar=S.lar,ahora=donde(),hasta=ahora+.25*v,buc=enBucle(),au=p=>t0+(p-p0)/v+des;
+ for(;;){const n=L[idx],pn=n?n.t+vuelta*lar:Infinity;if(pn<=hasta){suena(n.m,au(pn),Math.max(.12,n.s/v*.98),n.g?.45:n.h=='d'?.8:.5);idx++;continue}
   if(!n&&buc&&(vuelta+1)*lar<=hasta){vuelta++;idx=0;continue}break}
- while(prox<=hasta){const q=prox<0?prox:prox%lar,[b,o]=prox<0?[0,prox]:enC(q),u=prox<0?S.u:D.bars[b][1];if(prox<0||E.metro)clic(t0+(prox-p0)/v,prox<0?Math.abs(prox-p0)<.01:o<.01);let s=prox+u;if(prox>=0){const f=prox-o+D.bars[b][0];if(s>f-.01)s=f}else if(s>-.01)s=0;prox=s}
- if(!buc&&ahora>=lar+.5){para(true);return}
+ while(prox<=hasta){const q=prox<0?prox:prox%lar,[b,o]=prox<0?[0,prox]:enC(q),u=prox<0?S.u:D.bars[b][1];if(prox<0||E.metro)clic(Math.max(ctx.currentTime,au(prox)),prox<0?Math.abs(prox+S.cue)<.01:o<.01);let s=prox+u;if(prox>=0){const f=prox-o+D.bars[b][0];if(s>f-.01)s=f}else if(s>-.01)s=0;prox=s}
+ repasa(ahora);
+ if(!buc&&ahora>=lar+Math.max(.5,TOL*v)+.05){para(true);return}
  E.pos=ahora<0?ahora:buc?ahora%lar:Math.min(ahora,lar-.005)}
 setInterval(programa,50);
-function espera(){const n=L[idx];if(!n){if(E.bucle&&E.paso<0&&L.length){idx=0;return espera()}para(true);return}
- const g=L.filter(o=>Math.abs(o.t-n.t)<.02);pend={t:n.t,f:new Set(g.map(o=>o.m)),g};idx+=g.length;E.pos=n.t}
+function espera(){const n=L[idx];if(!n){if(enBucle()&&L.length){finVuelta();idx=0;E.pos=L[0].t;return espera()}para(true);return}
+ const g=L.filter(o=>Math.abs(o.t-n.t)<.02);pend={t:n.t,f:new Set(g.map(o=>o.m)),g};idx+=g.length}
+// ---------- corregir lo que se toca. Una nota vale si cae a menos de TOL segundos de su sitio
+const TOL=.3,VERDE='#4fd36b',ROJO='#ff4d4d';let J;
+const nuevaJ=()=>({ok:0,mal:0,mas:0,v:[0,0,0],act:false,st:new Map(),k:0,i:0,fb:{}});J=nuevaJ();
+const clave=(k,n)=>k+'|'+n.b+'|'+n.t+'|'+n.m+'|'+n.h,falta=new Map();
+function apunta(q,b){J[['ok','mal','mas'][q]]++;J.v[q]++;if(q){J.fb[b]=(J.fb[b]||0)+1;tinta()}marca()}
+const cuenta=(a,m,x)=>E.esp?`${a} ${a==1?'nota':'notas'}, ${x} ${x==1?'fallo':'fallos'}`:`${a} de ${a+m} bien`+(x?`, ${x} de más`:'');
+function marca(){$('marca').textContent=J.act?cuenta(J.ok,J.mal,J.mas):''}
+let tAv;const avisoBreve=(t,ms=2600)=>{aviso(t);clearTimeout(tAv);tAv=setTimeout(()=>{if($('aviso').textContent==t)aviso('')},ms)};
+function finVuelta(){const[a,m,x]=J.v;if(J.act&&a+m+x)avisoBreve(m+x?'Vuelta: '+cuenta(a,m,x):'Vuelta perfecta');J.v=[0,0,0]}
+function repasa(P){const tol=TOL*nps();while(L.length&&(enBucle()||!J.k)){const n=L[J.i];if(!n){J.i=0;J.k++;finVuelta();continue}if(n.t+J.k*S.lar>=P-tol)break;
+  if(J.act&&!n.g&&!J.st.has(clave(J.k,n))){J.st.set(clave(J.k,n),'mal');falta.set(n.m,performance.now());apunta(1,n.b)}J.i++}}
+function pista(m){const l=pend.g.filter(n=>pend.f.has(n.m));if(!l.length)return;const n=l.reduce((a,b)=>Math.abs(b.m-m)<Math.abs(a.m-m)?b:a),o=l.find(n=>n.m%12==m%12),lado=x=>x>m?'a la derecha':'a la izquierda';
+ if(o){const c=Math.abs(o.m-m)/12;aviso(`Es ${nn(o.n)}, pero ${c==1?'una octava':c+' octavas'} más ${lado(o.m)}`)}
+ else aviso(`Eso es ${(l.some(n=>/b/.test(n.n.slice(1)))?ESB:ESS)[m%12]}. Busca ${nn(n.n)}, más ${lado(n.m)}`)}
+function juzga(m){if(!E.on)return'x';
+ if(E.esp){if(!pend)return'x';J.act=true;if(pend.f.has(m)){pend.f.delete(m);apunta(0);aviso('');if(!pend.f.size){E.pos=Math.max(E.pos,pend.t);espera()}return'ok'}
+  if(pend.g.some(n=>n.m==m))return'ok';if(S.L.some(n=>!toca(n)&&n.m==m&&Math.abs(n.t-pend.t)<.5))return'x';apunta(2,pend.g[0].b);pista(m);return'mal'}
+ const P=donde(),tol=TOL*nps(),lar=S.lar;if(P<-tol)return'x';let me=null,dm=tol,otra=false;const k0=Math.max(0,Math.floor(P/lar));
+ for(let k=Math.max(0,k0-1);k<=(enBucle()?k0+1:0);k++)for(const n of S.L){if(n.m!=m)continue;const d=Math.abs(n.t+k*lar-P);if(d>tol)continue;if(!toca(n)||n.g||J.st.has(clave(k,n))){otra=true;continue}if(d<=dm){dm=d;me=[k,n]}}
+ if(me){J.act=true;J.st.set(clave(...me),'ok');apunta(0);return'ok'}
+ if(otra)return'x';J.act=true;apunta(2,enC(Math.max(0,enBucle()?P%lar:Math.min(P,lar-.01)))[0]);return'mal'}
+function tinta(){const v=$('tira').querySelector('svg');if(!v)return;v.querySelectorAll('.fallo').forEach(x=>x.remove());const s=D.sys[v.dataset.s];
+ for(const b in J.fb)if(+b>=s.b[0]&&+b<=s.b[1]){const[x0,x1]=s.x[b-s.b[0]];v.querySelector('.cur').insertAdjacentHTML('afterend',`<rect class="fallo" x="${x0}" y="${s.y-30}" width="${x1-x0}" height="${s.h+60}" style="opacity:${Math.min(.34,.1+.06*J.fb[b])}"/>`)}}
+function resumen(){if(!J.act||J.ok+J.mal+J.mas<3)return;const p=Object.entries(J.fb).sort((a,b)=>b[1]-a[1]),peor=p.length?+p[0][0]:-1,esp=E.esp;
+ $('res').innerHTML=`<h3>${J.mal+J.mas?cuenta(J.ok,J.mal,J.mas):'Perfecto, ni un fallo'}</h3>`+(peor>=0?`<p>Donde más fallas: compás ${p.slice(0,3).map(x=>+x[0]+1).join(', ')}.</p>`:'')+'<div class="fila">'+(peor>=0?`<button class="pri" data-r="c">Practicar el compás ${peor+1}</button>`:'')+'<button data-r="o">Otra vez</button><button data-r="x">Cerrar</button></div>';
+ $('res').hidden=false;$('res').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;$('res').hidden=true;if(b.dataset.r=='c')abre({b:[peor,peor],i:E.i,d:E.d,esp:true},1);if(b.dataset.r=='o'){E.esp=esp;empieza()}}}
 const dedo=new Map();
-function pulsa(m,suen=true){audio().then(()=>suen&&suena(m,ctx.currentTime,.9,.7));dedo.set(m,performance.now());if(pend&&E.esp&&pend.f.delete(m)&&!pend.f.size)espera()}
+function pulsa(m,suen=true){if(suen)audio().then(()=>suena(m,ctx.currentTime,.9,.7));dedo.set(m,{t:performance.now(),e:juzga(m),h:!suen})}
+const suelta=m=>{const d=dedo.get(m);if(d)d.h=false};
 // ---------- dibujo
 const neg=m=>[1,3,6,8,10].includes(m%12),cv=$('lona'),c2=cv.getContext('2d');let K=[],kY=0,W=0,H=0;
 function rango(){const a=S.L.filter(sirve).map(n=>n.m);if(!a.length)return[48,83];let lo=Math.min(...a),hi=Math.max(...a);lo-=lo%12;hi+=11-hi%12;if(hi-lo<35)hi=lo+35;if(hi-lo>59){const x=Math.min(...a),y=Math.max(...a);lo=x-([0,1,0,1,0,0,1,0,1,0,1,0][x%12]);hi=y+([0,1,0,1,0,0,1,0,1,0,1,0][y%12])}return[lo,hi]}
@@ -87,12 +120,13 @@ function teclas(){const[lo,hi]=rango();let bl=0;for(let m=lo;m<=hi;m++)if(!neg(m
 function mide(){const r=$('caja').getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;c2.setTransform(q,0,0,q,0,0);if(W)teclas()}
 const COL={d:'#ffc93c',i:'#6fd0c4'};
 function rr(x,y,w,h,r){c2.beginPath();c2.roundRect?c2.roundRect(x,y,w,h,Math.min(r,h/2,w/2)):c2.rect(x,y,w,h);c2.fill()}
-function pinta(){requestAnimationFrame(pinta);if($('tocar').hidden||!W)return;
+let tP=0;function pinta(){requestAnimationFrame(pinta);const aP=performance.now(),dP=Math.min(.1,(aP-tP)/1000);tP=aP;if($('tocar').hidden||!W)return;
+ if(E.on&&E.esp&&pend&&E.pos<pend.t)E.pos=Math.min(pend.t,E.pos+dP*nps());const kA=E.on&&!E.esp&&t0!=null?Math.max(0,Math.floor(donde()/S.lar)):0;
  c2.fillStyle='#1b0508';c2.fillRect(0,0,W,H);const v=kY/S.ven,p=E.pos,act={},lar=S.lar;
  for(const m in K)if(m%12==0){c2.fillStyle='#ffffff14';c2.fillRect(K[m].x,0,1,kY)}
  c2.fillStyle='#ffffff2b';for(const t of S.ini)if(t>=p&&t<p+S.ven)c2.fillRect(0,kY-(t-p)*v,W,1);
  c2.textAlign='center';c2.save();c2.beginPath();c2.rect(0,0,W,kY);c2.clip();
- const dib=(n,o)=>{const y=kY-(n.t+o-p)*v,d=n.g?.12:n.d,h=Math.max(5,d*v-3);if(y<0||y-h>kY||!K[n.m])return;const k=K[n.m],on=toca(n);c2.globalAlpha=on?1:.22;c2.fillStyle=COL[n.h];const w=Math.max(k.w*.86,12);rr(k.x+k.w/2-w/2,y-h,w,h,6);
+ const dib=(n,o)=>{const y=kY-(n.t+o-p)*v,d=n.g?.12:n.d,h=Math.max(5,d*v-3);if(y<0||y-h>kY||!K[n.m])return;const k=K[n.m],on=toca(n);c2.globalAlpha=on?1:.22;const je=on&&J.act&&!E.esp?J.st.get(clave(kA+(o?1:0),n)):0;c2.fillStyle=je=='ok'?VERDE:je?ROJO:COL[n.h];const w=Math.max(k.w*.86,12);rr(k.x+k.w/2-w/2,y-h,w,h,6);
   if(n.t+o<=p+.02&&n.t+o+d>p+.03&&on)act[n.m]=n.h;
   if(E.nom&&!n.g){c2.fillStyle='#1b0508';const s=Math.min(16,Math.max(11,w*.5)),T=nn(n.n),cx=k.x+k.w/2,una=h<=s*2.3&&w>36;const ft=(z,q)=>c2.font=`${q} ${z}px "Source Sans 3",sans-serif`;ft(una?Math.min(s,w*.34):Math.min(s,w/(T.length*.56)),700);if(h>s*1.1)c2.fillText(T+(una?' '+n.f:''),cx,y-(una?Math.max(5,h/2-5):5));if(h>s*2.3){ft(s,400);c2.fillText(n.f,cx,y-6-s)}}
   c2.globalAlpha=1};
@@ -101,18 +135,25 @@ function pinta(){requestAnimationFrame(pinta);if($('tocar').hidden||!W)return;
  if(E.on&&E.bucle&&E.paso<0&&p+S.ven>lar)for(const n of S.L){if(n.t+lar>p+S.ven)break;if(sirve(n))dib(n,lar)}
  c2.restore();
  if(pend)for(const n of pend.g)if(pend.f.has(n.m))act[n.m]=n.h;
- const now=performance.now();for(const[m,t]of dedo)if(now-t<220)act[m]=act[m]||'x';
- for(const ne of[0,1])for(const m in K){const k=K[m];if(k.n!=ne)continue;const h=ne?(H-kY)*.62:H-kY;c2.fillStyle=act[m]?(COL[act[m]]||'#e88'):ne?'#160406':'#fff';c2.fillRect(k.x+.5,kY,k.w-1,h);if(!ne&&m%12==0){c2.fillStyle='#8b5a5a';c2.font=`600 ${Math.min(13,k.w*.42)}px "Source Sans 3",sans-serif`;c2.fillText('Do'+(m/12-2|0),k.x+k.w/2,H-7)}}
+ const now=performance.now(),pul={};for(const[m,q]of dedo)if(q.h||now-q.t<380)pul[m]=q.e;else dedo.delete(m);
+ for(const ne of[0,1])for(const m in K){const k=K[m];if(k.n!=ne)continue;const h=ne?(H-kY)*.62:H-kY;c2.fillStyle=pul[m]?{ok:VERDE,mal:ROJO,x:'#b9a6ff'}[pul[m]]:act[m]?COL[act[m]]:ne?'#160406':'#fff';c2.fillRect(k.x+.5,kY,k.w-1,h);if(!ne&&m%12==0){c2.fillStyle='#8b5a5a';c2.font=`600 ${Math.min(13,k.w*.42)}px "Source Sans 3",sans-serif`;c2.fillText('Do'+(m/12-2|0),k.x+k.w/2,H-7);if(m==60){c2.fillStyle='#c4162a';c2.beginPath();c2.arc(k.x+k.w/2,H-27,Math.min(5,k.w*.2),0,7);c2.fill()}}
+  const fa=now-(falta.get(+m)||-9e9)<600,gl=pul[m]=='ok'?'✓':pul[m]=='mal'?'✕':fa?'!':'';if(gl){const z=Math.min(26,k.w*.8),y=kY+h-(ne?10:44);if(fa&&!pul[m]){c2.fillStyle=ROJO;c2.beginPath();c2.arc(k.x+k.w/2,y-z*.34,z*.6,0,7);c2.fill()}c2.fillStyle='#160406';c2.font=`700 ${z}px "Source Sans 3",sans-serif`;c2.fillText(gl,k.x+k.w/2,y)}}
  c2.fillStyle='#c4162a';c2.fillRect(0,kY-3,W,3);
  if(E.on&&p<0){c2.fillStyle='#fff3ee';c2.font='700 72px "Zilla Slab",serif';c2.fillText(Math.ceil((-p-.01)/S.u),W/2,kY/2)}
- cursor()}
+ mini(pul,act);cursor()}
+// el piano entero en pequeño, con el trozo que se ve abajo: para saber en qué parte del teclado va la mano
+function mini(pul,act){const w=Math.min(W*.36,364),u=w/52,x0=10,y0=22,h=22,ks=Object.keys(K).map(Number),lo=Math.min(...ks),hi=Math.max(...ks);c2.textAlign='left';c2.fillStyle='#2a080d';c2.fillRect(0,0,W,y0+h+22);c2.fillStyle='#7b2a31';c2.fillRect(0,y0+h+22,W,1);
+ c2.fillStyle='#dcb3ab';c2.font='600 13px "Source Sans 3",sans-serif';c2.fillText('Tu piano: lo claro es lo que ves abajo',x0,15,w);
+ const X={};let i=0;for(let m=21;m<=108;m++){if(neg(m))X[m]=[x0+i*u-u*.32,u*.64,1];else X[m]=[x0+u*i++,u,0]}
+ for(const ne of[0,1])for(let m=21;m<=108;m++){const[x,a,n]=X[m];if(n!=ne)continue;const v=m>=lo&&m<=hi,e=pul[m];c2.fillStyle=e?{ok:VERDE,mal:ROJO,x:'#b9a6ff'}[e]:act[m]?COL[act[m]]:n?'#160406':v?'#fff':'#7d5b5b';c2.fillRect(x+(n?0:.4),y0,a-(n?0:.8),n?h*.6:h)}
+ c2.fillStyle='#ff6b6b';c2.beginPath();c2.arc(X[60][0]+u/2,y0+h+6,3,0,7);c2.fill();c2.textAlign='center';c2.fillStyle='#dcb3ab';c2.font='12px "Source Sans 3",sans-serif';c2.fillText('Do central',X[60][0]+u/2,y0+h+19);c2.textAlign='center'}
 function tec(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<kY)return null;let g=null;for(const m in K){const k=K[m];if(x>=k.x&&x<k.x+k.w&&(!k.n||y<kY+(H-kY)*.62))if(g==null||k.n)g=+m}return g}
 cv.addEventListener('pointerdown',e=>{const m=tec(e);if(m!=null)pulsa(m)});
 // ---------- partitura
 const svgS=s=>`<svg viewBox="${s.vb.join(' ')}" data-s="${D.sys.indexOf(s)}"><rect class="cur" width="0" y="${s.y-30}" height="${s.h+60}"/>${s.svg}</svg>`;
 const enS=b=>D.sys.findIndex(s=>b>=s.b[0]&&b<=s.b[1]);let tS=-1;
 function xDe(b,a){const s=D.sys[enS(b)],x1=s.x[b-s.b[0]][1],l=D.slot[b];let xi=l[0][1],i=0,xf=x1-8,f=D.bars[b][0];for(const[o,x]of l){if(o<=a+.001){i=o;xi=x}else{f=o;xf=x;break}}return xi+(xf-xi)*Math.max(0,a-i)/(f-i||1)}
-function cursor(){const[b,o]=enC(Math.max(E.pos,0)),s=enS(b);if(s<0)return;if(s!=tS){tS=s;$('tira').innerHTML=svgS(D.sys[s])}
+function cursor(){const[b,o]=enC(Math.max(E.pos,0)),s=enS(b);if(s<0)return;if(s!=tS){tS=s;$('tira').innerHTML=svgS(D.sys[s]);tinta()}
  const c=$('tira').querySelector('.cur');c.setAttribute('x',xDe(b,o)-12);c.setAttribute('width',50)}
 function barEn(e){const v=e.target.closest('svg[data-s]');if(!v)return null;const s=D.sys[v.dataset.s],m=v.getScreenCTM().inverse(),x=e.clientX*m.a+m.e;let i=s.x.findIndex(([a,b])=>x<b);if(i<0)i=s.x.length-1;return s.b[0]+i}
 // ---------- navegacion
@@ -121,17 +162,19 @@ $('nav').innerHTML='<a class="b" href="../">Obras</a>'+SEC.map(([i,n])=>`<button
 function va(v){if(E.on&&v!='tocar')para();for(const[i]of SEC)$(i).hidden=i!=v;document.querySelectorAll('nav [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v==v));if(v=='tocar'){mide();tS=-1}if(v=='aprender')pintaApr();if(v=='partitura'&&!$('hojas').firstChild)$('hojas').innerHTML=D.sys.map(s=>`<div class="hoja">${svgS(s)}</div>`).join('');if(v=='memoria')mem()}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='fs')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{b.textContent='No disponible aquí'});else va(b.dataset.v)};
 const aviso=t=>$('aviso').textContent=t;
-function abre(o,ya){if(E.on)para();Object.assign(E,{esp:false,metro:false,paso:-1,bucle:true,i:true,d:true},o);monta();E.pos=0;const k=RAN.findIndex(r=>r.b.join()==E.b.join());$('sel').value=k<0?'x':k;if(k<0)$('sel').options[RAN.length].textContent=`Compás ${E.b[0]+1}`+(E.b[1]>E.b[0]?`-${E.b[1]+1}`:'');if(k>=0&&k<NT)E.sel=k;botones();va('tocar');aviso('');if(ya)empieza()}
+function abre(o,ya){if(E.on)para();$('res').hidden=true;J=nuevaJ();marca();Object.assign(E,{esp:false,metro:false,paso:-1,bucle:true,i:true,d:true},o);monta();E.pos=0;const k=RAN.findIndex(r=>r.b.join()==E.b.join());$('sel').value=k<0?'x':k;if(k<0)$('sel').options[RAN.length].textContent=`Compás ${E.b[0]+1}`+(E.b[1]>E.b[0]?`-${E.b[1]+1}`:'');if(k>=0&&k<NT)E.sel=k;botones();va('tocar');aviso('');if(ya)empieza()}
 function botones(){$('vel').textContent=E.vel+' %';for(const[i,k]of[['hi','i'],['hd','d'],['bucle','bucle'],['esp','esp'],['metro','metro'],['nom','nom'],['facil','facil']])$(i).setAttribute('aria-pressed',!!E[k])}
 $('facil').hidden=!hayOct;if(!hayOct)$('facil').style.display='none';
 $('sel').innerHTML=RAN.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('')+'<option value="x">Compás suelto</option>';
 $('sel').onchange=e=>{if(e.target.value!='x')abre({b:RAN[e.target.value].b,i:E.i,d:E.d})};
-$('play').onclick=()=>E.on?para():empieza();
+$('play').onclick=()=>E.on?para(false,true):empieza();
 const cambia=f=>{const s=E.on;if(s)para();E.paso=-1;f();botones();teclas();if(s)empieza()};
-$('menos').onclick=()=>cambia(()=>E.vel=Math.max(20,E.vel-10));$('mas').onclick=()=>cambia(()=>E.vel=Math.min(120,E.vel+10));
+// la velocidad cambia sobre la marcha, sin volver al principio
+const veloz=d=>{const p=E.on&&!E.esp&&t0!=null?donde():null;E.vel=Math.max(20,Math.min(200,E.vel+d));if(p!=null){p0=p;t0=ya()}E.paso=-1;botones();avisoBreve(`${Math.round(D.bpm*E.vel/100)} negras por minuto`,1500)};
+$('menos').onclick=()=>veloz(-10);$('mas').onclick=()=>veloz(10);
 for(const[i,k]of[['hi','i'],['hd','d'],['bucle','bucle'],['esp','esp'],['metro','metro']])$(i).onclick=()=>cambia(()=>{E[k]=!E[k];if(!E.i&&!E.d)E[k=='i'?'d':'i']=true});
 $('nom').onclick=()=>{E.nom=!E.nom;botones()};$('facil').onclick=()=>cambia(()=>{E.facil=!E.facil;G.facil=E.facil;guarda()});
-const midi=async solo=>{const di=t=>solo||aviso(t);if(!navigator.requestMIDIAccess)return di('Este navegador no admite pianos MIDI. En Android funciona con Chrome.');try{const a=await navigator.requestMIDIAccess(),en=()=>{let n=0;for(const p of a.inputs.values()){n++;p.onmidimessage=({data:[s,m,v]})=>{if((s&240)==144&&v)pulsa(m,false)}}$('midi').setAttribute('aria-pressed',n>0);if(!n)return di('No veo ningún piano. Enchúfalo y espera un momento.');di('Piano conectado');setTimeout(()=>{if($('aviso').textContent=='Piano conectado')aviso('')},2500)};a.onstatechange=()=>{sucio=true;en()};en()}catch(e){di('Chrome no da permiso para usar el piano. Actívalo en el candado de la dirección, en Dispositivos MIDI.')}};
+const midi=async solo=>{const di=t=>solo||aviso(t);if(!navigator.requestMIDIAccess)return di('Este navegador no admite pianos MIDI. En Android funciona con Chrome.');try{const a=await navigator.requestMIDIAccess(),en=()=>{let n=0;for(const p of a.inputs.values()){n++;p.onmidimessage=({data:[s,m,v]})=>{const q=s&240;if(q==144&&v)pulsa(m,false);else if(q==128||q==144)suelta(m)}}$('midi').setAttribute('aria-pressed',n>0);if(!n)return di('No veo ningún piano. Enchúfalo y espera un momento.');di('Piano conectado');setTimeout(()=>{if($('aviso').textContent=='Piano conectado')aviso('')},2500)};a.onstatechange=()=>{sucio=true;for(const d of dedo.values())d.h=false;en()};en()}catch(e){di('Chrome no da permiso para usar el piano. Actívalo en el candado de la dirección, en Dispositivos MIDI.')}};
 $('midi').onclick=()=>midi();try{navigator.permissions.query({name:'midi'}).then(p=>p.state=='granted'&&midi(true)).catch(()=>{})}catch(e){}
 // ---------- apartados
 const hechos=k=>(G.p[k]||[]).filter(Boolean).length,pas=k=>'<span class="pas">'+PASOS.map((_,j)=>`<i class="${(G.p[k]||[])[j]?'si':''}"></i>`).join('')+'</span>',cc=b=>b[0]==b[1]?`Compás ${b[0]+1}`:`Compases ${b[0]+1}-${b[1]+1}`;
@@ -171,5 +214,5 @@ const encaja=()=>{const v=window.visualViewport,h=[innerHeight];if(v)h.push(v.he
 const asienta=()=>{encaja();for(const t of[60,250,600,1200,2500])setTimeout(encaja,t)};
 for(const[o,e]of[[window,'resize'],[window,'orientationchange'],[window,'pageshow'],[document,'fullscreenchange'],[document,'visibilitychange'],[window.visualViewport,'resize']])if(o)o.addEventListener(e,asienta);
 monta();pintaMapa();botones();$('sel').value=E.sel;asienta();va('mapa');new ResizeObserver(()=>{if(!$('tocar').hidden)mide()}).observe($('caja'));requestAnimationFrame(pinta);
-window.__t={E,N,D,G,S:()=>S,xDe,enC,pulsa,pend:()=>pend,K:()=>K,abre,va,RAN};
+window.__t={suelta,donde,J:()=>J,L:()=>L,E,N,D,G,S:()=>S,xDe,enC,pulsa,pend:()=>pend,K:()=>K,abre,va,RAN};
 })();

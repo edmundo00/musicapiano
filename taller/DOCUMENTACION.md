@@ -47,3 +47,10 @@ Web: https://edmundo00.github.io/musicapiano/
 
 ## Sin internet
 La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada publicación cambia el nombre de la copia y se vuelve a guardar sola con internet.
+
+## Tocar con el piano conectado (motor.js)
+- Cada tecla pasa por `juzga()`: verde si es la nota, rojo si no. Tocando a tempo vale si cae a menos de `TOL` (0,3 s) de su sitio; las que se saltan salen en rojo. No cuenta fallos hasta la primera tecla.
+- «Me espera» avanza a la velocidad elegida y se para en la nota. Si se toca antes, sigue sin esperar. Al fallar dice qué se ha tocado y hacia dónde está la buena.
+- Los compases con fallos se tiñen en la partitura. Al parar o acabar, `resumen()` propone practicar el peor.
+- Velocidad de 20 a 200 %, se cambia sin volver al principio. El reloj es `performance.now()`, no el del sonido.
+- Arriba hay un piano de 88 teclas que marca la zona que se ve abajo.
