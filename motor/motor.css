@@ -54,3 +54,4 @@ ol,ul{padding-left:1.2em;margin:.5em 0}li{margin:.35em 0;max-width:68ch}
 .ana{display:grid;gap:8px;margin:10px 0}.ana div{border-top:1px solid var(--lin);padding-top:8px}.ana b{display:block}.ana svg{width:100%;height:44px;display:block}
 #res>.fila:last-child{position:sticky;bottom:-18px;background:var(--tel);padding:10px 0 14px;margin-bottom:-14px}
 .trozos em{font-style:normal;color:var(--d)}
+[hidden]{display:none!important}

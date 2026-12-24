@@ -63,3 +63,13 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - «Progreso»: aciertos por compás, seis grabaciones y «Ajustar el pulso» (retraso del sonido, `mp_lat`).
 - Portada: diario, calentamiento y repaso (a los 2, 4, 8, 16 y 30 días).
 - Todo se guarda en localStorage, solo en ese aparato: `mp_diario`, `mp_obras`, `mp_calen` y la clave de cada obra (`mc` compases, `rec` récords, `ex` exámenes, `gr` grabaciones). Borrar los datos de Chrome lo pierde.
+
+## Clase de hoy (motor/clase.js, se carga detrás de juegos.js)
+- La portada prepara la lista de partes y la deja en `mp_clase`; cada obra se abre con `#clase`, hace las suyas y pasa a la siguiente: calentamiento, repaso, tropiezos, trozo del día (7 minutos), unir, lectura y por gusto.
+- Tropiezo: `G.tr` cuenta fallos por nota (`compás|posición|mano`); en «Me espera» también cuenta tardar más de 1,5 s de más. Se practica solo el salto (`E.tr`) hasta el 95 % de la velocidad.
+- Escalera por trozo: `G.n[k]` = {p: paso 0 a 8, f: fallos seguidos, c: veces recordado, d: último día}. Sube con un 90 % sin ritmo o un 85 % a ritmo; baja con menos de un 55 % o tres intentos. Se repasa a los 1, 3, 7, 14 y 30 días.
+- Unir: `G.un[k]` de 0 a 3. Lectura: `mp_leer`, nivel 1 a 3, vale para todas las obras (`E.ley`).
+- Los carteles se aceptan también tocando una tecla del piano.
+
+## Manos (motor/manos.js)
+- Botón «Manos» en Practicar y «Ver las manos» en la clase: dibuja cada posición de la mano con los dedos de la partitura (`f`), y dice dónde cambia. Lee el trozo de `MP.S().L`; los dedos que no tocan se colocan solos en teclas vecinas.
