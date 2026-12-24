@@ -53,6 +53,7 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - «Me espera» avanza a la velocidad elegida y se para en la nota. Si se toca antes, sigue sin esperar. Al fallar dice qué se ha tocado y hacia dónde está la buena.
 - Los compases con fallos se tiñen en la partitura. Al parar o acabar, `resumen()` propone practicar el peor.
 - Velocidad de 20 a 200 %, se cambia sin volver al principio. El reloj es `performance.now()`, no el del sonido.
+- Las notas de la app salen por el cable (`alPiano`, canal 1) y suenan en el piano; el botón «Suena en…» las devuelve a la tablet (`mp_son`). El metrónomo suena siempre en la tablet.
 - Arriba hay un piano de 88 teclas que marca la zona que se ve abajo.
 
 ## Juegos y progreso (motor/juegos.js, lo carga motor.js)
