@@ -245,7 +245,7 @@ def cifra(b):
     b=gzip.compress(b,9,mtime=0);iv=hashlib.sha256(k+b).digest()[:12];return iv+AESGCM(k).encrypt(iv,b,None)
 def main(q):
     os.makedirs(os.path.join(W,'motor'),exist_ok=True)
-    for f in('motor.js','motor.css','piano.mp3'): shutil.copy(os.path.join(AQ,f),os.path.join(W,'motor',f))
+    for f in('motor.js','juegos.js','motor.css','piano.mp3'): shutil.copy(os.path.join(AQ,f),os.path.join(W,'motor',f))
     OB=[]
     for f in sorted(glob.glob(os.path.join(T,'obras','*.py'))):
         s=os.path.basename(f)[:-3]

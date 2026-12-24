@@ -54,3 +54,11 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - Los compases con fallos se tiñen en la partitura. Al parar o acabar, `resumen()` propone practicar el peor.
 - Velocidad de 20 a 200 %, se cambia sin volver al principio. El reloj es `performance.now()`, no el del sonido.
 - Arriba hay un piano de 88 teclas que marca la zona que se ve abajo.
+
+## Juegos y progreso (motor/juegos.js, lo carga motor.js)
+- `motor.js` publica `window.MP` y avisa a `juegos.js` por `MP.al` (`toca`, `suelta`, `pedal`, `apunta`, `vuelta`, `fin`…; dentro de motor.js se llama `gan`). Los modos son campos de `E`: `juego`, `mudo`, `otra`, `ciega`, `auto`, `tres`.
+- «Jugar»: A por todas, Sin tempo, Supervivencia, Contra tu récord, Caza la nota, Caza el acorde, El eco, Velocidad automática, Tres seguidas, Yo hago la otra mano, Examen, De memoria y Analiza cómo toco.
+- Puntos: 100 si cae a menos de 0,1 s, 50 hasta 0,3 s, −30 si es otra nota; racha de 10, 20 y 40 multiplica por 2, 3 y 4; se multiplica por la velocidad.
+- «Progreso»: aciertos por compás, seis grabaciones y «Ajustar el pulso» (retraso del sonido, `mp_lat`).
+- Portada: diario, calentamiento y repaso (a los 2, 4, 8, 16 y 30 días).
+- Todo se guarda en localStorage, solo en ese aparato: `mp_diario`, `mp_obras`, `mp_calen` y la clave de cada obra (`mc` compases, `rec` récords, `ex` exámenes, `gr` grabaciones). Borrar los datos de Chrome lo pierde.

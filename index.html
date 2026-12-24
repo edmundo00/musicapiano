@@ -14,10 +14,12 @@ a.o{display:grid;gap:4px;color:inherit;text-decoration:none;background:linear-gr
 a.o:focus-visible,button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
 button{font:600 17px "Source Sans 3",sans-serif;min-height:46px;padding:6px 18px;border-radius:8px;border:0;background:#fff3ee;color:#4d0a12;margin-top:12px;cursor:pointer}[hidden]{display:none}
 #red{color:#dcb3ab}
+#practica{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:28px}#practica h2{margin:0 0 6px}#practica p{color:#dcb3ab;margin:.2em 0}#practica b{color:#fff3ee}
+#practica a{color:#ffc93c}.dias{display:flex;gap:4px;align-items:flex-end;height:74px;margin-top:10px}.dias i{flex:1;background:#6fd0c4;border-radius:3px 3px 0 0;min-height:3px}.dias i.no{background:#5a2a2e}
 </style></head><body>
 <header><h1>Música para piano</h1><p>Cada obra, trozo a trozo: partitura, armonía y práctica con el piano conectado.</p><button id="inst" hidden>Instalar en la tablet</button>
 <svg class="tec" id="tec" viewBox="0 0 1400 150" preserveAspectRatio="none" aria-hidden="true"></svg></header>
-<main id="obras"></main>
+<main><section id="practica"></section><div id="obras"></div></main>
 <script>
 // Para añadir una obra: una línea aquí (carpeta, título, autor, detalle, 1 si va cifrada)
 const NIVELES=[
@@ -58,6 +60,19 @@ const NIVELES=[
 ['tocata','Tocata en Re menor','Johann Sebastian Bach','Sin la fuga, 30 compases',0],
 ['turca','Marcha turca','Wolfgang Amadeus Mozart','138 compases',0],
 ['nocturno','Nocturno en Mi♭','Frédéric Chopin','38 compases',0]]]];
+// Diario, calentamiento y repaso: los datos los guarda motor/juegos.js al tocar, solo en este aparato
+const lee=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}},fecha=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function practica(){const D=lee('mp_diario',{}),O=lee('mp_obras',{}),T={};for(const n of NIVELES)for(const o of n[2])T[o[0]]=o[1];
+ const dia=k=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-k);return fecha(d)},min=k=>Math.round((D[dia(k)]?.s||0)/60),hizo=k=>(D[dia(k)]?.s||0)>=60;let r=0;for(let k=hizo(0)?0:1;hizo(k);k++)r++;
+ const sem=[0,1,2,3,4,5,6].reduce((a,k)=>a+min(k),0),L=Array.from({length:14},(_,i)=>13-i),mx=Math.max(10,...L.map(min)),h=D[dia(0)],ob=Object.entries(O).filter(([s])=>T[s]);
+ const pasan=u=>Math.round((Date.parse(dia(0))-Date.parse(u))/864e5),toca=ob.filter(([,o])=>o.ult&&pasan(o.ult)>=[2,4,8,16,30][o.niv||0]).sort((a,b)=>pasan(b[1].ult)-pasan(a[1].ult)).slice(0,4);
+ const mal=ob.flatMap(([s,o])=>(o.peor||[]).map(p=>[s,p[0],p[1]])).sort((a,b)=>b[2]-a[2]).slice(0,5),rec=ob.filter(([,o])=>o.rec).sort((a,b)=>b[1].rec[0]-a[1].rec[0]).slice(0,3);
+ document.getElementById('practica').innerHTML=Object.keys(D).length?`<div><h2>Tu diario</h2><p><b>${min(0)} min</b> hoy, <b>${sem} min</b> en siete días. Racha: <b>${r} ${r==1?'día':'días'}</b>.</p>${h&&h.ok+h.mal?`<p>Hoy, ${Math.round(100*h.ok/(h.ok+h.mal))} % de notas bien.</p>`:''}<div class="dias" role="img" aria-label="Minutos de los últimos catorce días">${L.map(k=>`<i class="${min(k)?'':'no'}" style="height:${Math.round(100*min(k)/mx)}%"></i>`).join('')}</div>${rec.length?`<p>Récords: ${rec.map(([s,o])=>`${T[s]}, ${String(o.rec[0]).replace(/\B(?=(\d{3})+$)/g,'.')}`).join('; ')}.</p>`:''}</div>
+<div><h2>Calentamiento</h2>${mal.length?`<p>${mal.length==1?'Un minuto con tu compás más difícil.':`${mal.length} minutos con tus compases más difíciles.`}</p><button id="cal">Empezar</button>`:'<p>Cuando toques un poco más, aquí saldrán tus compases más difíciles.</p>'}</div>
+<div><h2>Te toca repasar</h2>${toca.length?toca.map(([s,o])=>`<p><a href="${s}/">${T[s]}</a>, hace ${pasan(o.ult)} días</p>`).join(''):'<p>Nada por ahora. Las obras vuelven aquí justo antes de que se te olviden.</p>'}</div>`
+ :'<div><h2>Tu diario</h2><p>Toca con el piano conectado y aquí verás tus minutos, tus récords, un calentamiento diario y lo que toca repasar.</p></div>';
+ const c=document.getElementById('cal');if(c)c.onclick=()=>{localStorage.setItem('mp_calen',JSON.stringify({i:0,l:mal.map(x=>[x[0],x[1]])}));location.href=mal[0][0]+'/#calen'}}
+practica();addEventListener('pageshow',e=>e.persisted&&practica());
 document.getElementById('obras').innerHTML=NIVELES.map(([n,d,l])=>`<section><h2>${n}</h2><p>${d}</p><div class="g">${l.map(o=>`<a class="o" href="${o[0]}/"><h3>${o[1]}</h3><span>${o[2]}</span><small>${o[3]}</small></a>`).join('')}</div></section>`).join('')+'<p id="red" role="status">Guardando para usar sin internet…</p>';
 let b='',n='';for(let i=0;i<28;i++){b+=`<rect x="${i*50+1}" width="48" height="150" fill="#fff"/>`;if(![2,6].includes(i%7))n+=`<rect x="${i*50+35}" width="30" height="92" fill="#160406"/>`}document.getElementById('tec').innerHTML=b+n;
 let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;inst.hidden=false});const inst=document.getElementById('inst');inst.onclick=()=>{ev.prompt();inst.hidden=true};
