@@ -56,6 +56,10 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - Las notas de la app salen por el cable (`alPiano`, canal 1) y suenan en el piano; el botón «Suena en…» las devuelve a la tablet (`mp_son`). El metrónomo suena siempre en la tablet.
 - Arriba hay un piano de 88 teclas que marca la zona que se ve abajo.
 
+- Bucle: entre vuelta y vuelta hay un hueco de unos 3 segundos (`hueco()`, `S.hue`; `S.per` es la vuelta con hueco), con doble barra, cuenta atrás y las primeras teclas marcadas con su dedo. Lo que se toque ahí no cuenta como fallo. En «Me espera» se puede entrar antes.
+- Elegir compases: «Del… al…» en Practicar, o en Partitura tocando el primero y el último. Se recuerda en `G.mio` y queda al final de la lista de trozos.
+- Encima de las notas, la tira de la obra entera (`obra()`): trozos, lo elegido en claro y el compás actual en rojo. En la partitura de arriba, lo que no toca sale apagado.
+
 ## Juegos y progreso (motor/juegos.js, lo carga motor.js)
 - `motor.js` publica `window.MP` y avisa a `juegos.js` por `MP.al` (`toca`, `suelta`, `pedal`, `apunta`, `vuelta`, `fin`…; dentro de motor.js se llama `gan`). Los modos son campos de `E`: `juego`, `mudo`, `otra`, `ciega`, `auto`, `tres`.
 - «Jugar»: A por todas, Sin tempo, Supervivencia, Contra tu récord, Caza la nota, Caza el acorde, El eco, Velocidad automática, Tres seguidas, Yo hago la otra mano, Examen, De memoria y Analiza cómo toco.
