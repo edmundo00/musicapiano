@@ -52,13 +52,21 @@ const vale=(k,p)=>{const i=hayM(TR[k].b,'i'),d=hayM(TR[k].b,'d');return p==1?i:p
 const guardaE=(k,n)=>{G.n[k]=n;M.guarda()};
 const hecho=(k,p)=>{if(PASO[p]!=null){(G.p[k]=G.p[k]||[])[PASO[p]]=1;M.guarda();M.pintaMapa()}};
 const porc=r=>`${Math.round(r.a*100)} % bien`;
+// ---------- pasada: el trozo que ya sale, dentro de la obra. La app toca lo de antes y lo de después; lo que ya se sabe de los lados, también lo toca el alumno. Sin notas ni examen
+const OBRA={4:50,5:50,6:70,7:85,8:100};
+const lado=(k,b,de,s)=>{const v=D.bpm/60*(OBRA[est(k).p]||50)/100;let t=0,q=de;for(let i=de+s;s<0?i>=b:i<=b;i+=s){t+=D.bars[i][0]/v;if(t>20&&q!=de)break;q=i}return q}; // de cada lado, 20 segundos como mucho
+function contexto(k){const[a,z]=TR[k].b,sabe=j=>est(j).p>=5,an=TR[k-1],si=TR[k+1],pega=an&&an.b[1]>=a-1&&an.b[0]<a,sale=si&&si.b[0]<=z+1&&si.b[1]>z,A=lado(k,pega?Math.max(an.b[0],a-8):Math.max(0,a-4),a,-1),Z=lado(k,sale?Math.min(si.b[1],z+8):Math.min(NB-1,z+4),z,1),yo=[pega&&sabe(k-1)?A:a,sale&&sabe(k+1)?Z:z];
+ M.abre({b:[a,z]});const mios=[...M.S().q];for(const b of[[A,Z],[A,z],[a,Z]]){if(b[0]==a&&b[1]==z)continue;M.abre({b});const q=M.S().q;if(mios.every(x=>q.includes(x)))return{b,yo:[Math.max(b[0],yo[0]),Math.min(b[1],yo[1])]}}return null}
+function pasada(k,fin){const x=contexto(k);if(!x)return fin();const c={...x,vel:OBRA[est(k).p]||50,mudo:true,otra:true,juego:null,bucle:false,tit:`${k+1}. ${TR[k].n}. Dentro de la obra`};enseña(c);const todo=x.yo[0]==x.b[0]&&x.yo[1]==x.b[1];
+ const va=()=>corre(c,{oye:true},r=>di(r.oido?'Así encaja en la obra':'Así suena en la obra',[`${cc(x.b)}, al ${E.vel} %.`],[['Seguir',fin],['Otra vez',va]]));
+ di('Ahora, dentro de la obra',[todo?`${cc(x.b)}, seguidos: ya te los sabes todos.`:`Tú tocas ${x.yo[0]==x.yo[1]?`el compás ${x.yo[0]+1}`:`del compás ${x.yo[0]+1} al ${x.yo[1]+1}`}. Lo demás lo toca la app.`,'Aquí no se examina nada. Si te pierdes, sigue adelante.'],[['Empezar',va],['Saltar',fin]])}
 function escalera(k,hasta,fin,dir){const n={...est(k)},b=TR[k].b;G.u=k;M.guarda();if(n.p>0&&n.p<8&&!vale(k,n.p))n.p=mueve(k,n.p,1);
- if(n.p>7||(hasta&&ya()>hasta))return fin(n.p>7);const p=n.p,c={...cfgE(b,p),tit:`${k+1}. ${TR[k].n}. ${ESC[p][0]}`};if(!p){c.juego=null;c.bucle=false}enseña(c);
+ if(n.p>7||(hasta&&ya()>hasta))return n.p>3?pasada(k,()=>fin(n.p>7)):fin(false);const p=n.p,c={...cfgE(b,p),tit:`${k+1}. ${TR[k].n}. ${ESC[p][0]}`};if(!p){c.juego=null;c.bucle=false}enseña(c);
  const va=()=>corre(c,p?{}:{oye:true},r=>{if(!p){if(r.comp||r.oido||M.S().lar){n.p=mueve(k,0,1);n.d=n.d||'';guardaE(k,n);hecho(k,0)}return escalera(k,hasta,fin)}
   if(!r.oido)return di('No te he oído',['No ha llegado ninguna tecla. Mira que el piano esté encendido y enchufado.'],[['Otra vez',()=>escalera(k,hasta,fin,true)],['Dejarlo',()=>fin(false)]]);
   if(!r.comp)return di('Lo dejas a medias',['Llega al final para saber si subes de paso.'],[['Otra vez',()=>escalera(k,hasta,fin,true)],['Dejarlo',()=>fin(false)]]);
   n.d=hoy();const m=ESC[p][1].esp?.9:.85;if(r.a>=m){hecho(k,p);n.p=mueve(k,p,1);n.f=0;n.c=0;guardaE(k,n);nota1(`«${TR[k].n}»: ${ESC[p][0].toLowerCase()}, superado`);
-   if(n.p>7)return di('¡Trozo dominado!',[porc(r)+` a velocidad real.`],[['Seguir',()=>fin(true)]]);return di('¡Subes de paso!',[porc(r)+'.',`Ahora: ${ESC[n.p][0].toLowerCase()}.`],[['Empezar',()=>escalera(k,hasta,fin,true)],['Dejarlo',()=>fin(false)]])}
+   if(n.p>7)return di('¡Trozo dominado!',[porc(r)+` a velocidad real.`],[['Seguir',()=>pasada(k,()=>fin(true))]]);return di('¡Subes de paso!',[porc(r)+'.',`Ahora: ${ESC[n.p][0].toLowerCase()}.`],[['Empezar',()=>escalera(k,hasta,fin,true)],n.p>3?['Tocarlo en la obra',()=>pasada(k,()=>fin(false))]:['Dejarlo',()=>fin(false)]])}
   n.f=(n.f||0)+1;let t=porc(r)+`. Hace falta un ${Math.round(m*100)} %.`;const ab=mueve(k,p,-1);if((r.a<.55||n.f>=3)&&ab>0){n.p=ab;n.f=0;t+=` Bajamos un paso: ${ESC[ab][0].toLowerCase()}.`}guardaE(k,n);
   const x=tropiezos(b)[0],sg=()=>escalera(k,hasta,fin,true);di('Casi',[t,...(x?[`Donde más te atascas: compás ${x.b+1}, mano ${mano(x.h)}.`]:[])],x?[['Practicar ese salto',()=>salto(x,sg)],['Repetir el trozo',sg],['Dejarlo',()=>fin(false)]]:[['Otra vez',sg],['Dejarlo',()=>fin(false)]])});
  if(dir&&p)return va();
@@ -106,8 +114,12 @@ function modo(id,b,r){if(id=='salto'){const l=tropiezos(b);if(!l.length)return n
  if(id=='leer')return leer(b,vuelve,0,true);if(id=='unir'){const k=r<NT-1?r:paraUnir()??0;if(!junta(k))return nada('Nada que unir','El trozo siguiente no va justo detrás de este.');if((G.un[k]||0)>2)G.un[k]=1;return unir(k,vuelve)}}
 const ext0=al.extra;al.extra=()=>{const x=tropiezos(E.b)[0];return(ext0()||'')+(x?`<div class="fila"><button data-r="salto">Practicar el salto que falla, compás ${x.b+1}</button></div>`:'')};
 const cli0=al.click;al.click=b=>{if(b.dataset.r=='salto'){$('res').hidden=true;const e=[...E.b],x=tropiezos(e)[0];if(x)salto(x,()=>M.abre({b:e}));return true}return cli0(b)};
-al.apr=k=>{const n=est(k),p=n.p>7?null:ESC[n.p][0];$('aprender').querySelector('.lista').insertAdjacentHTML('afterbegin',`<div><div><h3>Que me lleve la app</h3><p>${p?`Te toca: ${p.toLowerCase()}. Sube de paso si te sale y baja si no.`:'Dominado a velocidad real. Empieza otra vez al 70 %.'}</p></div><button class="pri" id="lleva">Empezar</button></div>`);$('lleva').onclick=()=>{if(n.p>7)guardaE(k,{...n,p:5,f:0});escalera(k,0,()=>M.va('aprender'))}};
-const va0=al.va;al.va=v=>{if(v!='tocar')sigue=null;va0(v)};
+al.apr=k=>{const n=est(k),p=n.p>7?null:ESC[n.p][0];$('aprender').querySelector('.lista').insertAdjacentHTML('afterbegin',`<div><div><h3>Que me lleve la app</h3><p>${p?`Te toca: ${p.toLowerCase()}. Sube de paso si te sale y baja si no.`:'Dominado a velocidad real. Empieza otra vez al 70 %.'}</p></div><button class="pri" id="lleva">Empezar</button></div>`);$('aprender').querySelector('.lista').insertAdjacentHTML('beforeend','<div><div><h3>Dentro de la obra</h3><p>Tú tocas este trozo y la app toca lo que va antes y después, sin parar.</p></div><button id="dentro">Abrir</button></div>');$('dentro').onclick=()=>pasada(k,()=>M.va('aprender'));$('lleva').onclick=()=>{if(n.p>7)guardaE(k,{...n,p:5,f:0});escalera(k,0,()=>M.va('aprender'))}};
+// ---------- «Seguir donde lo dejé»: abre el trozo y el paso que tocan
+function seguir(){const k=delDia(),fin=()=>M.va('mapa');k<0?gusto(fin):escalera(k,0,fin)}
+function pintaSeg(){const k=delDia(),nuevo=!TR.some((_,j)=>est(j).p);$('seguir').textContent=nuevo?'Empezar':k<0?'Tocar lo que me sé':'Seguir donde lo dejé';$('segtx').textContent=k<0?'Todos los trozos dominados.':`Te toca el trozo ${k+1}, «${TR[k].n}»: ${ESC[est(k).p][0].toLowerCase()}.`}
+$('seguir').onclick=seguir;pintaSeg();
+const va0=al.va;al.va=v=>{if(v!='tocar')sigue=null;if(v=='mapa')pintaSeg();va0(v)};
 M.clase={modo,parte};if(location.hash=='#clase')parte();
-window.__c={tropiezos,est,vence,paraUnir,EV,IX,salto,escalera,comprueba,unir,leer,gusto,parte,get C(){return C},get sigue(){return sigue}};
+window.__c={tropiezos,est,vence,paraUnir,EV,IX,salto,escalera,comprueba,unir,leer,gusto,parte,pasada,contexto,seguir,get C(){return C},get sigue(){return sigue}};
 })();

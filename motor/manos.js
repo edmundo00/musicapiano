@@ -181,7 +181,7 @@ const mia=()=>[E.b.join(),E.i,E.d,!!E.facil].join('|'),bot=document.createElemen
 function cierra(){quieta();if(!caja.hidden&&!E.on)E.pos=0;caja.hidden=true;bot.setAttribute('aria-pressed',false);clearInterval(vig)}
 function mira(){if($('tocar').hidden||E.on||E.juego&&E.juego!='clase')return cierra();if(mia()!=firma){quieta();firma=mia();prepara();pinta()}}
 function abre(){if(E.on)M.para();firma='';caja.hidden=false;bot.setAttribute('aria-pressed',true);mira();clearInterval(vig);vig=setInterval(mira,150)}
-bot.id='bmanos';bot.textContent='Manos';bot.setAttribute('aria-pressed',false);bot.onclick=()=>caja.hidden?abre():cierra();$('hd').after(bot);
+bot.id='bmanos';bot.textContent='Ver las manos';bot.setAttribute('aria-pressed',false);bot.onclick=()=>{caja.hidden?abre():cierra();$('opc').hidden=true;$('bopc').setAttribute('aria-expanded',false)};$('opc').prepend(bot);
 caja.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='x')return cierra();if(a=='v')return toca();if(a=='r')return cambio();k=Math.max(0,Math.min(pasos.length-1,k+ +a));a>0?cambio():para()};
 let ra=0;new ResizeObserver(()=>{cancelAnimationFrame(ra);ra=requestAnimationFrame(()=>{if(!caja.hidden&&pasos.length&&!viva)para()})}).observe(caja);
 window.__manos={abre,cierra,posiciones,prepara,pintaMano,dice,pasos:()=>pasos,man:()=>man,ir:i=>{k=i;para()},cambio,toca,cruce,medio,postura,cuadro,pos:()=>pos,viva:()=>!!viva};

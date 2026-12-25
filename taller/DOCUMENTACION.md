@@ -60,6 +60,10 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - Elegir compases: «Del… al…» en Practicar, o en Partitura tocando el primero y el último. Se recuerda en `G.mio` y queda al final de la lista de trozos.
 - Encima de las notas, la tira de la obra entera (`obra()`): trozos, lo elegido en claro y el compás actual en rojo. En la partitura de arriba, lo que no toca sale apagado.
 
+- Barra de Practicar: compases, velocidad, mano y «Me espera / A ritmo». Lo demás (manos, bucle, metrónomo, nombres, octavas, dónde suena) está en «Más» (`#opc`). «Conectar piano» desaparece al conectarlo.
+- Menú: Aprender, Practicar, Partitura y Más (`MENU`). Jugar, Progreso, De memoria, Armonía, Técnica y Vídeo se abren desde Más (`OTROS`). La lista de trozos sale al abrir la obra y con «Todos los trozos».
+- `E.yo`: los compases que toca el alumno; los demás los toca la app y no se corrigen.
+
 ## Juegos y progreso (motor/juegos.js, lo carga motor.js)
 - `motor.js` publica `window.MP` y avisa a `juegos.js` por `MP.al` (`toca`, `suelta`, `pedal`, `apunta`, `vuelta`, `fin`…; dentro de motor.js se llama `gan`). Los modos son campos de `E`: `juego`, `mudo`, `otra`, `ciega`, `auto`, `tres`.
 - «Jugar»: A por todas, Sin tempo, Supervivencia, Contra tu récord, Caza la nota, Caza el acorde, El eco, Velocidad automática, Tres seguidas, Yo hago la otra mano, Examen, De memoria y Analiza cómo toco.
@@ -72,6 +76,8 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - La portada prepara la lista de partes y la deja en `mp_clase`; cada obra se abre con `#clase`, hace las suyas y pasa a la siguiente: calentamiento, repaso, tropiezos, trozo del día (7 minutos), unir, lectura y por gusto.
 - Tropiezo: `G.tr` cuenta fallos por nota (`compás|posición|mano`); en «Me espera» también cuenta tardar más de 1,5 s de más. Se practica solo el salto (`E.tr`) hasta el 95 % de la velocidad.
 - Escalera por trozo: `G.n[k]` = {p: paso 0 a 8, f: fallos seguidos, c: veces recordado, d: último día}. Sube con un 90 % sin ritmo o un 85 % a ritmo; baja con menos de un 55 % o tres intentos. Se repasa a los 1, 3, 7, 14 y 30 días.
+- «Seguir donde lo dejé» (`seguir()`) abre el trozo y el paso que tocan, igual que la clase.
+- Dentro de la obra (`pasada()`): al dominar un trozo, al acabarse el tiempo o al subir de paso con las dos manos ya juntas, se toca con lo de antes y lo de después, 20 segundos por lado como mucho, sin nota. La app toca los lados que aún no se saben.
 - Unir: `G.un[k]` de 0 a 3. Lectura: `mp_leer`, nivel 1 a 3, vale para todas las obras (`E.ley`).
 - Los carteles se aceptan también tocando una tecla del piano.
 
