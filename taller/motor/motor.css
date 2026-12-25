@@ -43,7 +43,7 @@ ol,ul{padding-left:1.2em;margin:.5em 0}li{margin:.35em 0;max-width:68ch}
 #llave{max-width:460px;margin:12vh auto;display:grid;gap:14px;padding:0 20px;grid-column:1/-1}#llave input{font:400 20px "Source Sans 3",sans-serif;padding:10px 14px;border-radius:8px;border:1px solid var(--lin);background:#2a080d;color:var(--ink);min-height:50px}
 .tel p{margin:.5em 0}#sel,#msel{max-width:min(46vw,270px)}#jtit{background:#2a080d;padding:0 12px 8px;font-weight:700;color:var(--d)}#jtit[hidden],#jtit:empty{display:none}
 #tocar{grid-template-rows:auto auto auto minmax(0,1fr)}#jtit{grid-row:2}#tira{grid-row:3}#caja{grid-row:4}
-#tocar.jug .bar>:not(#play){display:none}#tocar.ciega #tira{display:none}
+#tocar.jug .bar>:not(#play,#metro,#mus){display:none}#tocar.ciega #tira{display:none}
 #res{max-height:96%;overflow:auto;z-index:2}
 .est{font-size:40px;line-height:1;color:var(--d);letter-spacing:4px;margin:4px 0}.punt{font:700 44px/1.1 "Zilla Slab",serif;font-variant-numeric:tabular-nums}
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0 24px}

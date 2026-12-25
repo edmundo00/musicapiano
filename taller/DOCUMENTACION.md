@@ -61,6 +61,7 @@ La portada guarda las obras una a una en la tablet y enseña por cuál va. Cada 
 - Encima de las notas, la tira de la obra entera (`obra()`): trozos, lo elegido en claro y el compás actual en rojo. En la partitura de arriba, lo que no toca sale apagado.
 
 - Barra de Practicar: compases, velocidad, mano y «Me espera / A ritmo». Lo demás (manos, bucle, metrónomo, nombres, octavas, dónde suena) está en «Más» (`#opc`). «Conectar piano» desaparece al conectarlo.
+- «Metrónomo» y «Música» están siempre a la vista, también en la clase y en los juegos, y se quedan como se dejan en todos los modos y obras (`GUSTO`, `mp_metro`, `mp_mus`). De entrada: metrónomo sí, música no. `E.oir` (los botones de Escuchar) suena siempre y no cambia lo guardado; `E.otra` hace sonar lo que no toca el alumno.
 - Menú: Aprender, Practicar, Partitura y Más (`MENU`). Jugar, Progreso, De memoria, Armonía, Técnica y Vídeo se abren desde Más (`OTROS`). La lista de trozos sale al abrir la obra y con «Todos los trozos».
 - `E.yo`: los compases que toca el alumno; los demás los toca la app y no se corrigen.
 

@@ -44,8 +44,8 @@ function salto(x,fin,dos){const l=EV[x.h],i=x.i,e=l[i],p=l[i-1]||e,s=l[i+1]&&l[i
    di(r.comp?'Por hoy vale':'Lo dejas aquí',[r.comp?'Has repetido bastante. Mañana saldrá mejor.':'Lo tienes apuntado para otro día.'],[['Seguir',()=>fin(false)],['Repetirlo',()=>salto(x,fin,dos)]])})],['Saltar',()=>fin(false)]],true)}
 const apu1=al.apunta;al.apunta=(q,b,x)=>{if(C&&C.salto&&q==0&&x.n){const L=M.L();if(x.n.t<=L[0].t+.02)C.t0=ya();if(x.n.t>=L[L.length-1].t-.02)C.t1=ya()}apu1(q,b,x)};
 // ---------- escalera de un trozo: sube si sale, baja si no
-const ESC=[['Escúchalo',{vel:100}],['Izquierda sola',{esp:true,vel:60,d:false}],['Derecha sola',{esp:true,vel:60,i:false}],['Las dos manos, sin prisa',{esp:true,vel:60}],['A ritmo, al 50 %',{vel:50}],['A ritmo, al 70 %',{vel:70}],['A ritmo, al 85 %',{vel:85}],['A velocidad real',{vel:100}]],PASO={0:0,1:1,2:2,4:3,7:4};
-const PRU={mudo:true,otra:true,metro:true},cfgE=(b,p)=>({b,...(ESC[p][1].esp?{}:PRU),...ESC[p][1]});
+const ESC=[['Escúchalo',{vel:100,oir:true}],['Izquierda sola',{esp:true,vel:60,d:false}],['Derecha sola',{esp:true,vel:60,i:false}],['Las dos manos, sin prisa',{esp:true,vel:60}],['A ritmo, al 50 %',{vel:50}],['A ritmo, al 70 %',{vel:70}],['A ritmo, al 85 %',{vel:85}],['A velocidad real',{vel:100}]],PASO={0:0,1:1,2:2,4:3,7:4};
+const PRU={otra:true},cfgE=(b,p)=>({b,...(ESC[p][1].esp?{}:PRU),...ESC[p][1]});
 const est=k=>{if(G.n[k])return G.n[k];const h=G.p[k]||[];return{p:h[4]?7:h[3]?5:h[2]?3:h[1]?2:h[0]?1:0,f:0,c:0,d:''}};
 const hayM=(b,h)=>N.some(n=>n.h==h&&!n.g&&n.b>=b[0]&&n.b<=b[1]);
 const vale=(k,p)=>{const i=hayM(TR[k].b,'i'),d=hayM(TR[k].b,'d');return p==1?i:p==2?d:p==3?i&&d:true},mueve=(k,p,s)=>{do p+=s;while(p>0&&p<8&&!vale(k,p));return p};
@@ -57,7 +57,7 @@ const OBRA={4:50,5:50,6:70,7:85,8:100};
 const lado=(k,b,de,s)=>{const v=D.bpm/60*(OBRA[est(k).p]||50)/100;let t=0,q=de;for(let i=de+s;s<0?i>=b:i<=b;i+=s){t+=D.bars[i][0]/v;if(t>20&&q!=de)break;q=i}return q}; // de cada lado, 20 segundos como mucho
 function contexto(k){const[a,z]=TR[k].b,sabe=j=>est(j).p>=5,an=TR[k-1],si=TR[k+1],pega=an&&an.b[1]>=a-1&&an.b[0]<a,sale=si&&si.b[0]<=z+1&&si.b[1]>z,A=lado(k,pega?Math.max(an.b[0],a-8):Math.max(0,a-4),a,-1),Z=lado(k,sale?Math.min(si.b[1],z+8):Math.min(NB-1,z+4),z,1),yo=[pega&&sabe(k-1)?A:a,sale&&sabe(k+1)?Z:z];
  M.abre({b:[a,z]});const mios=[...M.S().q];for(const b of[[A,Z],[A,z],[a,Z]]){if(b[0]==a&&b[1]==z)continue;M.abre({b});const q=M.S().q;if(mios.every(x=>q.includes(x)))return{b,yo:[Math.max(b[0],yo[0]),Math.min(b[1],yo[1])]}}return null}
-function pasada(k,fin){const x=contexto(k);if(!x)return fin();const c={...x,vel:OBRA[est(k).p]||50,mudo:true,otra:true,juego:null,bucle:false,tit:`${k+1}. ${TR[k].n}. Dentro de la obra`};enseña(c);const todo=x.yo[0]==x.b[0]&&x.yo[1]==x.b[1];
+function pasada(k,fin){const x=contexto(k);if(!x)return fin();const c={...x,vel:OBRA[est(k).p]||50,otra:true,juego:null,bucle:false,tit:`${k+1}. ${TR[k].n}. Dentro de la obra`};enseña(c);const todo=x.yo[0]==x.b[0]&&x.yo[1]==x.b[1];
  const va=()=>corre(c,{oye:true},r=>di(r.oido?'Así encaja en la obra':'Así suena en la obra',[`${cc(x.b)}, al ${E.vel} %.`],[['Seguir',fin],['Otra vez',va]]));
  di('Ahora, dentro de la obra',[todo?`${cc(x.b)}, seguidos: ya te los sabes todos.`:`Tú tocas ${x.yo[0]==x.yo[1]?`el compás ${x.yo[0]+1}`:`del compás ${x.yo[0]+1} al ${x.yo[1]+1}`}. Lo demás lo toca la app.`,'Aquí no se examina nada. Si te pierdes, sigue adelante.'],[['Empezar',va],['Saltar',fin]])}
 function escalera(k,hasta,fin,dir){const n={...est(k)},b=TR[k].b;G.u=k;M.guarda();if(n.p>0&&n.p<8&&!vale(k,n.p))n.p=mueve(k,n.p,1);
@@ -70,7 +70,7 @@ function escalera(k,hasta,fin,dir){const n={...est(k)},b=TR[k].b;G.u=k;M.guarda(
   n.f=(n.f||0)+1;let t=porc(r)+`. Hace falta un ${Math.round(m*100)} %.`;const ab=mueve(k,p,-1);if((r.a<.55||n.f>=3)&&ab>0){n.p=ab;n.f=0;t+=` Bajamos un paso: ${ESC[ab][0].toLowerCase()}.`}guardaE(k,n);
   const x=tropiezos(b)[0],sg=()=>escalera(k,hasta,fin,true);di('Casi',[t,...(x?[`Donde más te atascas: compás ${x.b+1}, mano ${mano(x.h)}.`]:[])],x?[['Practicar ese salto',()=>salto(x,sg)],['Repetir el trozo',sg],['Dejarlo',()=>fin(false)]]:[['Otra vez',sg],['Dejarlo',()=>fin(false)]])});
  if(dir&&p)return va();
- di(`${k+1}. ${TR[k].n}`,[`<b>${ESC[p][0]}.</b> ${p?ESC[p][1].esp?'La música te espera en cada nota.':'Con metrónomo, de principio a fin.':'Mira las teclas y no toques todavía.'}`],[['Empezar',va],...(p?[]:[['Ya me lo sé',()=>{n.p=mueve(k,0,1);guardaE(k,n);hecho(k,0);escalera(k,hasta,fin)}]]),['Dejarlo',()=>fin(false)]],p>0)}
+ di(`${k+1}. ${TR[k].n}`,[`<b>${ESC[p][0]}.</b> ${p?ESC[p][1].esp?'La música te espera en cada nota.':'De principio a fin, sin parar.':'Mira las teclas y no toques todavía.'}`],[['Empezar',va],...(p?[]:[['Ya me lo sé',()=>{n.p=mueve(k,0,1);guardaE(k,n);hecho(k,0);escalera(k,hasta,fin)}]]),['Dejarlo',()=>fin(false)]],p>0)}
 // ---------- otro día: comprobar que no se ha olvidado (a los 1, 3, 7, 14 y 30 días)
 const vence=()=>TR.map((_,k)=>[k,est(k)]).filter(([,n])=>n.p>=4&&(!n.d||dias(n.d,hoy())>=[1,3,7,14,30][n.c||0])).sort((a,b)=>(a[1].d||'').localeCompare(b[1].d||'')).map(x=>x[0]);
 function comprueba(k,fin){const n={...est(k)},p=Math.max(3,Math.min(7,n.p-1)),q=vale(k,p)?p:4,c={...cfgE(TR[k].b,q),tit:`Repaso. ${TR[k].n}`};enseña(c);
@@ -104,7 +104,7 @@ function parte(){const c=clase();if(!c)return;const x=c.l[c.i],ult=c.i==c.l.leng
  if(t=='gusto')return gusto(sig);sig()}
 const delDia=()=>{const u=Math.min(G.u|0,NT-1);if(est(u).p<6)return u;let k=TR.findIndex((_,j)=>est(j).p<6);if(k<0)k=TR.findIndex((_,j)=>est(j).p<8);return k};
 function gusto(fin){let me=null,a=null;for(let k=0;k<=NT;k++){const ok=k<NT&&est(k).p>=5;if(ok&&(a==null||!junta(k-1))){if(a!=null&&(!me||k-a>me[1]-me[0]))me=[a,k];a=k}if(!ok&&a!=null){if(!me||k-a>me[1]-me[0])me=[a,k];a=null}}
- const k=Math.min(G.u|0,NT-1),b=me?[TR[me[0]].b[0],TR[me[1]-1].b[1]]:TR[k].b,uni=hayM(b,'i')&&hayM(b,'d'),c=me?{b,vel:80,mudo:true,otra:true,juego:null,bucle:false}:{b,vel:80,esp:true,otra:true,i:!uni&&hayM(b,'i'),juego:null,bucle:false};enseña(c);
+ const k=Math.min(G.u|0,NT-1),b=me?[TR[me[0]].b[0],TR[me[1]-1].b[1]]:TR[k].b,uni=hayM(b,'i')&&hayM(b,'d'),c=me?{b,vel:80,otra:true,juego:null,bucle:false}:{b,vel:80,esp:true,otra:true,i:!uni&&hayM(b,'i'),juego:null,bucle:false};enseña(c);
  di('Y ahora, por gusto',[me?`${cc(b)}: lo que ya te sabes, seguido. Aquí no se examina nada.`:uni?'Tú tocas la derecha y la app te acompaña con la izquierda.':'Tócalo una vez, sin prisa.'],[['Empezar',()=>corre(c,{oye:true},fin)],['Saltar',fin]])}
 function deja(){sigue=null;jg.vuelca();location.href='../#practica'}
 function final(c){const r=c.r||[];try{localStorage.setItem('mp_clasef',hoy())}catch(e){}enseña({b:TR[Math.min(G.u|0,NT-1)].b});const m=Math.round((lee('mp_diario',{})[hoy()]?.s||0)/60);panel(`<h3>Clase terminada</h3><p>Hoy llevas ${pl(m,'minuto','minutos')} tocando.</p>${r.length?'<ul>'+r.map(t=>`<li>${t}</li>`).join('')+'</ul>':''}<p>Mañana, otra. Lo que hoy ha costado volverá a salir.</p>`+bots(['c0','Terminar']),deja)}
